@@ -69,6 +69,25 @@
       </dl>
     </section>
 
+    <section class="setup" id="setup" hidden aria-labelledby="setup-title">
+      <div class="setup__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="setup__body">
+        <h2 id="setup-title">Falta a chave da API para começar a busca</h2>
+        <p>O Quartil busca as ofertas pela <strong>API oficial do Shopee Afiliados</strong>, que é gratuita e fica na sua conta de afiliado. Sem essa chave, ele não consegue iniciar a busca de produtos.</p>
+        <ol class="setup__steps">
+          <li>Peça acesso à <strong>Open API</strong> no painel do Shopee Afiliados e aguarde a aprovação.</li>
+          <li>Com o <strong>AppID</strong> e o <strong>Secret</strong> em mãos, rode o <code>configurar.bat</code> ou cadastre-os em <em>Settings → Secrets and variables → Actions</em> no GitHub (<code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code>).</li>
+          <li>Na aba <strong>Actions</strong>, rode <em>Atualizar ofertas</em>. Depois disso, as ofertas se atualizam sozinhas 3 vezes por dia.</li>
+        </ol>
+        <div class="setup__actions">
+          <a class="btn btn--primary" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener">Pedir acesso à API</a>
+          <a class="btn btn--ghost" href="https://github.com/FRafaelLopes/Quartil#instalação" target="_blank" rel="noopener">Ver passo a passo</a>
+        </div>
+      </div>
+    </section>
+
     <div class="shop">
       <aside class="filters" id="filters-extra" aria-label="Filtros">
         <div class="filters__group">

@@ -58,6 +58,7 @@
     updateText: $("#update-text"),
     updateLink: $("#update-link"),
     updateNotes: $("#update-notes"),
+    setup: $("#setup"),
     pdp: $("#pdp"),
     pdpClose: $("#pdp-close"),
     pdpChart: $("#pdp-chart"),
@@ -125,6 +126,10 @@
       }));
 
     renderSummary(data);
+    /* Sem nenhuma oferta coletada: a busca ainda não começou, quase sempre por falta da chave da API. */
+    const waitingForKey = state.products.length === 0;
+    el.setup.hidden = !waitingForKey;
+    document.body.classList.toggle("is-setup", waitingForKey);
     renderCategoryOptions();
     renderCategoryNav();
     renderBandChips();

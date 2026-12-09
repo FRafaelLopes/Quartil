@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import os
 import re
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ ENV_PATH = BASE_DIR / ".env"
 ENV_EXAMPLE = BASE_DIR / ".env.example"
 
 PANEL_URL = "https://affiliate.shopee.com.br"
+DEFAULT_API_URL = "https://open-api.affiliate.shopee.com.br/graphql"
 INVISIBLE_CHARS = "﻿​‌‍⁠ "
 
 
@@ -102,10 +104,14 @@ def confirm(prompt: str, default: bool = False) -> bool:
 # Testes reais
 # ---------------------------------------------------------------------------
 def test_api(app_id: str, secret: str) -> bool:
+    from affiliate import format_brl
+    from models import to_float
     from shopee_api import ShopeeAffiliateAPI, ShopeeAPIError
 
     print("\nTestando a API da Shopee (1 consulta)...")
-    client = ShopeeAffiliateAPI(app_id, secret, "https://open-api.affiliate.shopee.com.br/graphql", max_retries=2)
+    # Mesmo endereço que o programa principal usa (SHOPEE_API_URL no ambiente ou no .env).
+    endpoint = (os.environ.get("SHOPEE_API_URL") or read_env(ENV_PATH).get("SHOPEE_API_URL") or DEFAULT_API_URL).strip()
+    client = ShopeeAffiliateAPI(app_id, secret, endpoint, max_retries=2)
     try:
         nodes, _ = client.product_offers(keyword="fone bluetooth", limit=3)
     except ShopeeAPIError as exc:
@@ -118,7 +124,8 @@ def test_api(app_id: str, secret: str) -> bool:
         return False
     print(f"  ✓ API funcionando! Exemplo de resultado ({len(nodes)} itens):")
     for node in nodes[:3]:
-        print(f"    • {str(node.get('productName', ''))[:60]} — R$ {node.get('priceMin') or node.get('price')}")
+        price = to_float(node.get("priceMin")) or to_float(node.get("price"))
+        print(f"    • {str(node.get('productName', ''))[:60]} — {format_brl(price) if price else 'preço indisponível'}")
     return True
 
 
