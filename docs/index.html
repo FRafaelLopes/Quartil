@@ -16,97 +16,117 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="topstrip">
+    <div class="wrap topstrip__inner">
+      <span>Os mais vendidos da Shopee, comparados pelo preço da própria categoria</span>
+      <span id="updated">Carregando ofertas…</span>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="brand" href="./" aria-label="Quartil: página inicial">
         <img class="brand__mark" src="assets/logo-mark.svg" alt="" width="40" height="40">
         <span class="brand__text">
           <strong class="wordmark">QUARTIL</strong>
-          <small>Ofertas medidas, comissões no automático</small>
+          <small>Ofertas medidas</small>
         </span>
       </a>
-      <p class="topbar__updated" id="updated">Carregando ofertas…</p>
+      <form class="searchbar" role="search" id="searchbar">
+        <label class="sr-only" for="search">Buscar produtos</label>
+        <input type="search" id="search" placeholder="Buscar produto, loja ou marca" autocomplete="off">
+        <button type="submit" class="searchbar__button" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <a class="topbar__link" href="categoria/">Categorias</a>
     </div>
+    <nav class="catnav" aria-label="Categorias">
+      <div class="wrap catnav__list" id="catnav"></div>
+    </nav>
   </header>
 
   <main class="wrap">
-    <section class="summary" aria-label="Resumo">
-      <div class="stat">
-        <span class="stat__label">Ofertas monitoradas</span>
-        <strong class="stat__value" id="stat-total">–</strong>
+    <section class="hero" aria-label="Resumo">
+      <div class="hero__text">
+        <h1>Preço bom de verdade, não só desconto</h1>
+        <p>Cada produto é comparado com os mais vendidos da mesma categoria. Assim você sabe se a oferta vale a pena.</p>
       </div>
-      <div class="stat">
-        <span class="stat__label">Categorias</span>
-        <strong class="stat__value" id="stat-categories">–</strong>
-      </div>
-      <div class="stat">
-        <span class="stat__label">🔥 Muito Barato agora</span>
-        <strong class="stat__value" id="stat-hot">–</strong>
-      </div>
-      <div class="stat">
-        <span class="stat__label">Maior desconto</span>
-        <strong class="stat__value" id="stat-discount">–</strong>
-      </div>
+      <dl class="hero__stats">
+        <div class="stat"><dt>Ofertas</dt><dd id="stat-total">–</dd></div>
+        <div class="stat"><dt>Categorias</dt><dd id="stat-categories">–</dd></div>
+        <div class="stat"><dt>Muito baratas</dt><dd id="stat-hot">–</dd></div>
+        <div class="stat"><dt>Maior desconto</dt><dd id="stat-discount">–</dd></div>
+      </dl>
     </section>
 
-    <section class="filters" aria-label="Filtros">
-      <div class="filters__row">
-        <label class="field field--grow">
-          <span class="field__label">Buscar</span>
-          <input type="search" id="search" placeholder="Produto, loja ou palavra-chave…" autocomplete="off">
-        </label>
-        <button type="button" class="btn btn--ghost filters__toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-extra">Filtros</button>
-        <label class="field filters__extra">
-          <span class="field__label">Categoria</span>
-          <select id="category">
-            <option value="">Todas as categorias</option>
-          </select>
-        </label>
-        <label class="field filters__extra">
-          <span class="field__label">Ordenar por</span>
-          <select id="sort">
-            <option value="oportunidade">Melhor oportunidade</option>
-            <option value="relevancia">Relevância / Vendas</option>
-            <option value="preco-asc">Mais baratos</option>
-            <option value="desconto">Maior desconto (%)</option>
-            <option value="queda">Maior queda vs. histórico</option>
-            <option value="percentil">Melhor posição na categoria</option>
-            <option value="comissao" data-promoter hidden>Maior comissão (R$)</option>
-          </select>
-        </label>
-      </div>
-      <div class="filters__row filters__row--bands filters__extra" id="filters-extra">
-        <span class="field__label">Faixa de preço</span>
-        <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
-        <label class="toggle" title="Mostra a nota de oportunidade e a comissão estimada de cada oferta">
-          <input type="checkbox" id="promoter">
-          <span>Modo divulgador</span>
-        </label>
+    <div class="shop">
+      <aside class="filters" id="filters-extra" aria-label="Filtros">
+        <div class="filters__group">
+          <h2 class="filters__title">Faixa de preço</h2>
+          <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
+        </div>
+        <div class="filters__group">
+          <h2 class="filters__title">Para divulgadores</h2>
+          <label class="toggle">
+            <input type="checkbox" id="promoter">
+            <span class="toggle__track" aria-hidden="true"></span>
+            <span>Modo divulgador</span>
+          </label>
+          <p class="filters__hint">Mostra a nota de oportunidade e a comissão estimada de cada produto.</p>
+        </div>
         <button type="button" class="link-button" id="reset">Limpar filtros</button>
-      </div>
-    </section>
+        <select id="category" hidden aria-hidden="true" tabindex="-1">
+          <option value="">Todas as categorias</option>
+        </select>
+      </aside>
 
-    <section class="insight" id="insight" hidden aria-live="polite"></section>
+      <section class="results">
+        <div class="toolbar">
+          <p class="results-info" id="results-info" aria-live="polite"></p>
+          <div class="toolbar__controls">
+            <button type="button" class="btn btn--ghost filters__toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-extra">Filtros</button>
+            <label class="sortby">
+              <span>Ordenar por</span>
+              <select id="sort">
+                <option value="oportunidade">Melhores ofertas</option>
+                <option value="relevancia">Mais vendidos</option>
+                <option value="preco-asc">Menor preço</option>
+                <option value="desconto">Maior desconto</option>
+                <option value="queda">Maior queda de preço</option>
+                <option value="percentil">Mais barato na categoria</option>
+                <option value="comissao" data-promoter hidden>Maior comissão</option>
+              </select>
+            </label>
+          </div>
+        </div>
 
-    <p class="results-info" id="results-info" aria-live="polite"></p>
+        <section class="insight" id="insight" hidden aria-live="polite"></section>
 
-    <section class="grid" id="grid" aria-label="Ofertas"></section>
+        <section class="grid" id="grid" aria-label="Ofertas"></section>
 
-    <div class="empty" id="empty" hidden>
-      <p class="empty__title">Nenhuma oferta com esses filtros.</p>
-      <p>Tente outra categoria ou libere mais faixas de preço.</p>
-    </div>
+        <div class="empty" id="empty" hidden>
+          <p class="empty__title">Nenhuma oferta com esses filtros.</p>
+          <p>Tente outra categoria ou libere mais faixas de preço.</p>
+        </div>
 
-    <div class="more">
-      <button type="button" class="btn btn--ghost" id="load-more" hidden>Mostrar mais ofertas</button>
+        <div class="more">
+          <button type="button" class="btn btn--ghost" id="load-more" hidden>Ver mais produtos</button>
+        </div>
+      </section>
     </div>
   </main>
 
   <footer class="footer">
-    <div class="wrap">
-      <p><strong>Como a régua funciona:</strong> cada produto é comparado só com os mais vendidos da mesma categoria. Abaixo do percentil 15 é <em>Muito Barato</em>, acima do 85 é <em>Muito Caro</em>. Um cabo USB nunca é comparado com um celular.</p>
-      <p><a href="categoria/">Ver ofertas por categoria</a></p>
-      <p>Alguns links desta página são links de afiliado: posso receber comissão pelas compras, sem custo extra para você. Preços e estoque mudam rápido; confira na Shopee antes de comprar.</p>
+    <div class="wrap footer__inner">
+      <div>
+        <p class="footer__brand"><img src="assets/logo-mark.svg" alt="" width="28" height="28"> QUARTIL</p>
+        <p>Cada produto é comparado só com os mais vendidos da mesma categoria. Abaixo do percentil 15 é <em>Muito Barato</em>, acima do 85 é <em>Muito Caro</em>.</p>
+      </div>
+      <div>
+        <p><a href="categoria/">Ofertas por categoria</a></p>
+        <p>Alguns links são de afiliado: posso receber comissão pelas compras, sem custo extra para você. Preços e estoque mudam rápido; confira na Shopee antes de comprar.</p>
+      </div>
     </div>
   </footer>
 
@@ -117,12 +137,9 @@
       <a class="card__media" target="_blank" rel="noopener sponsored">
         <img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="card__discount" hidden></span>
+        <span class="badge"></span>
       </a>
       <div class="card__body">
-        <div class="card__meta">
-          <span class="badge"></span>
-          <span class="card__category"></span>
-        </div>
         <h3 class="card__title"></h3>
         <div class="card__prices">
           <span class="card__price"></span>
@@ -131,11 +148,12 @@
         <p class="card__highlight" hidden></p>
         <p class="card__social"></p>
         <p class="card__position"></p>
+        <p class="card__shop"></p>
         <p class="card__promoter" hidden></p>
         <div class="card__actions">
-          <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver oferta</a>
+          <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
           <button type="button" class="btn btn--ghost card__copy-link">Copiar link</button>
-          <button type="button" class="btn btn--ghost card__copy-text" title="Texto pronto para colar no WhatsApp ou Telegram">Copiar texto 💬</button>
+          <button type="button" class="btn btn--ghost card__copy-text" title="Texto pronto para colar no WhatsApp ou Telegram">Copiar texto</button>
         </div>
       </div>
     </article>

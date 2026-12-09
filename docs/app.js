@@ -39,6 +39,8 @@
     promoter: $("#promoter"),
     filtersToggle: $("#filters-toggle"),
     filters: $(".filters"),
+    catnav: $("#catnav"),
+    searchForm: $("#searchbar"),
     insight: $("#insight"),
     info: $("#results-info"),
     grid: $("#grid"),
@@ -103,6 +105,7 @@
 
     renderSummary(data);
     renderCategoryOptions();
+    renderCategoryNav();
     renderBandChips();
     readUrlState();
     bindEvents();
@@ -142,6 +145,29 @@
     }
   }
 
+  /* Barra de categorias do cabeçalho: espelha o <select id="category">. */
+  function renderCategoryNav() {
+    el.catnav.replaceChildren();
+    for (const option of el.category.options) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "catnav__item";
+      item.dataset.category = option.value;
+      item.textContent = option.value ? option.textContent.replace(/\s\(\d+\)$/, "") : "Todas";
+      el.catnav.append(item);
+    }
+  }
+
+  function updateCategoryNav() {
+    for (const item of el.catnav.querySelectorAll(".catnav__item")) {
+      const active = item.dataset.category === state.category;
+      item.setAttribute("aria-current", String(active));
+      if (active && item.scrollIntoView && item.offsetParent) {
+        item.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+  }
+
   function renderBandChips() {
     el.bands.replaceChildren();
     for (const band of state.bands) {
@@ -150,11 +176,14 @@
       chip.className = `chip band--${band.id}`;
       chip.dataset.band = band.id;
       chip.setAttribute("aria-pressed", "false");
+      const box = document.createElement("span");
+      box.className = "chip__box";
+      box.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
-      label.textContent = `${band.emoji || ""} ${band.label}`.trim();
+      label.textContent = band.label;
       const count = document.createElement("span");
       count.className = "chip__count";
-      chip.append(label, count);
+      chip.append(box, label, count);
       el.bands.append(chip);
     }
   }
@@ -163,7 +192,7 @@
     const base = state.products.filter((p) => matchesQuery(p) && matchesCategory(p));
     for (const chip of el.bands.querySelectorAll(".chip")) {
       const n = base.filter((p) => p.faixa_id === chip.dataset.band).length;
-      chip.querySelector(".chip__count").textContent = `(${n})`;
+      chip.querySelector(".chip__count").textContent = integer.format(n);
       chip.setAttribute("aria-pressed", String(state.activeBands.has(chip.dataset.band)));
     }
   }
@@ -191,6 +220,7 @@
     const sorter = sorters[state.sort] || sorters.oportunidade;
     state.filtered = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesBand(p)).sort(sorter);
     updateBandCounts();
+    updateCategoryNav();
     updateFiltersToggle();
     renderInsight();
     renderGrid();
@@ -271,11 +301,10 @@
     const badge = node.querySelector(".badge");
     if (band) {
       badge.classList.add(`band--${band.id}`);
-      badge.textContent = `${band.emoji || ""} ${band.label}`.trim();
+      badge.textContent = band.label;
     } else {
       badge.remove();
     }
-    node.querySelector(".card__category").textContent = product.categoria_nome || "";
     const title = node.querySelector(".card__title");
     title.textContent = product.titulo;
     title.title = product.titulo;
@@ -294,27 +323,44 @@
       original.remove();
     }
 
-    const social = [];
-    if (product.avaliacao) social.push(`⭐ ${Number(product.avaliacao).toFixed(1).replace(".", ",")}`);
-    if (product.vendas_texto) social.push(`🛒 ${product.vendas_texto}`);
-    if (product.loja) social.push(product.loja);
-    node.querySelector(".card__social").textContent = social.join(" · ");
+    const social = node.querySelector(".card__social");
+    if (product.avaliacao) {
+      const stars = document.createElement("span");
+      stars.className = "card__stars";
+      stars.textContent = `★ ${Number(product.avaliacao).toFixed(1).replace(".", ",")}`;
+      social.append(stars);
+    }
+    if (product.vendas_texto) {
+      const sold = document.createElement("span");
+      sold.textContent = product.vendas_texto;
+      social.append(sold);
+    }
+    if (!social.childElementCount) social.remove();
+
+    const shop = node.querySelector(".card__shop");
+    const shopText = [product.loja, product.categoria_nome].filter(Boolean).join(" · ");
+    if (shopText) {
+      shop.textContent = shopText;
+      shop.title = shopText;
+    } else {
+      shop.remove();
+    }
 
     const highlight = node.querySelector(".card__highlight");
     if (product.menor_preco_historico) {
-      highlight.textContent = `📉 Menor preço em ${product.dias_monitorado} dias`;
+      highlight.textContent = `Menor preço em ${product.dias_monitorado} dias`;
       highlight.hidden = false;
     } else if (product.variacao_historica_pct != null && product.variacao_historica_pct <= -10) {
-      highlight.textContent = `📉 ${Math.abs(Math.round(product.variacao_historica_pct))}% abaixo do habitual`;
+      highlight.textContent = `${Math.abs(Math.round(product.variacao_historica_pct))}% abaixo do habitual`;
       highlight.hidden = false;
     }
 
     const promoter = node.querySelector(".card__promoter");
     if (state.promoter) {
-      const parts = [`★ Nota ${product.score_oportunidade.toFixed(0)}`];
+      const parts = [`Nota ${product.score_oportunidade.toFixed(0)}/100`];
       if (product.comissao_estimada != null) parts.push(`comissão ~${brl.format(product.comissao_estimada)}`);
       else parts.push("comissão: sem dado");
-      if (product.link_tipo === "sem_comissao") parts.push("⚠ link SEM comissão: configure a tag/API");
+      if (product.link_tipo === "sem_comissao") parts.push("link SEM comissão: configure a tag/API");
       else if (product.link_tipo === "rastreio") parts.push("link de rastreio (melhor esforço)");
       promoter.textContent = parts.join(" · ");
       promoter.hidden = false;
@@ -424,6 +470,19 @@
         applyFilters();
       }, 160);
     });
+    el.searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearTimeout(debounce);
+      state.query = el.search.value.trim();
+      applyFilters();
+    });
+    el.catnav.addEventListener("click", (event) => {
+      const item = event.target.closest(".catnav__item");
+      if (!item) return;
+      state.category = item.dataset.category;
+      el.category.value = state.category;
+      applyFilters();
+    });
     el.category.addEventListener("change", () => {
       state.category = el.category.value;
       applyFilters();
@@ -480,7 +539,7 @@
 
   /* No celular os filtros ficam recolhidos; o botão mostra quantos estão ativos. */
   function updateFiltersToggle() {
-    const active = (state.category ? 1 : 0) + state.activeBands.size + (state.sort !== "oportunidade" ? 1 : 0);
+    const active = state.activeBands.size;
     el.filtersToggle.textContent = active ? `Filtros (${active})` : "Filtros";
   }
 

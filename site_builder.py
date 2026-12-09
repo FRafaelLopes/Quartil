@@ -94,25 +94,27 @@ def _card(product: Product) -> str:
     if product.imagem_url:
         image = (f'<img src="{esc(product.imagem_url, quote=True)}" alt="{esc(product.titulo, quote=True)}" '
                  f'loading="lazy" decoding="async" referrerpolicy="no-referrer">')
-    social = " · ".join(filter(None, [
-        f"⭐ {product.avaliacao:.1f}".replace(".", ",") if product.avaliacao else "",
-        f"🛒 {product.vendas_texto}" if product.vendas_texto else "",
-    ]))
+    social = ""
+    if product.avaliacao:
+        social += f'<span class="card__stars">★ {product.avaliacao:.1f}</span>'.replace(".", ",")
+    if product.vendas_texto:
+        social += f"<span>{esc(product.vendas_texto)}</span>"
+    shop = " · ".join(filter(None, [product.loja, product.categoria_nome]))
     highlight = ""
     if product.menor_preco_historico:
-        highlight = f'<p class="card__highlight">📉 Menor preço em {product.dias_monitorado} dias</p>'
+        highlight = f'<p class="card__highlight">Menor preço em {product.dias_monitorado} dias</p>'
     elif product.variacao_historica_pct is not None and product.variacao_historica_pct <= -10:
-        highlight = f'<p class="card__highlight">📉 {abs(product.variacao_historica_pct):.0f}% abaixo do habitual</p>'
+        highlight = f'<p class="card__highlight">{abs(product.variacao_historica_pct):.0f}% abaixo do habitual</p>'
     return f"""
     <article class="card">
-      <a class="card__media" href="{url}" target="_blank" rel="noopener sponsored">{image}{discount}</a>
+      <a class="card__media" href="{url}" target="_blank" rel="noopener sponsored">{image}{discount}<span class="badge band--{band.id}">{esc(band.label)}</span></a>
       <div class="card__body">
-        <div class="card__meta"><span class="badge band--{band.id}">{band.emoji} {esc(band.label)}</span></div>
         <h2 class="card__title">{esc(product.titulo)}</h2>
         <div class="card__prices">{original if product.preco_variavel else ""}<span class="card__price">{esc(format_brl(product.preco_atual))}</span>{"" if product.preco_variavel else original}</div>
         {highlight}
-        <p class="card__social">{esc(social)}</p>
-        <div class="card__actions"><a class="btn btn--primary card__open" href="{url}" target="_blank" rel="noopener sponsored">Ver oferta</a></div>
+        {f'<p class="card__social">{social}</p>' if social else ""}
+        {f'<p class="card__shop">{esc(shop)}</p>' if shop else ""}
+        <div class="card__actions"><a class="btn btn--primary card__open" href="{url}" target="_blank" rel="noopener sponsored">Ver na Shopee</a></div>
       </div>
     </article>"""
 
