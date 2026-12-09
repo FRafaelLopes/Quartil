@@ -12,7 +12,11 @@
     <circle cx="31.4" cy="35.4" r="1.9" fill="#fff"/>
     <circle cx="38.8" cy="35.4" r="1.9" fill="#fff"/>
   </g>
-  <text x="320" y="330" text-anchor="middle" fill="#ffffff"
-        font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="4">QUARTIL</text>
-  <path d="M158 300l20 0 18 22h-20z" fill="#8b5cf6"/>
+  <!-- "Q" desenhado: anel branco com a perna roxa diagonal -->
+  <g transform="translate(-20 0)">
+  <rect x="149.5" y="278.5" width="61" height="51" rx="22" fill="none" stroke="#ffffff" stroke-width="13"/>
+  <path d="M182 309h17l26 28h-17z" fill="#8b5cf6"/>
+  <text x="228" y="330" fill="#ffffff"
+        font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="4">UARTIL</text>
+  </g>
 </svg>
