@@ -55,13 +55,14 @@
           <span class="field__label">Buscar</span>
           <input type="search" id="search" placeholder="Produto, loja ou palavra-chave…" autocomplete="off">
         </label>
-        <label class="field">
+        <button type="button" class="btn btn--ghost filters__toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-extra">Filtros</button>
+        <label class="field filters__extra">
           <span class="field__label">Categoria</span>
           <select id="category">
             <option value="">Todas as categorias</option>
           </select>
         </label>
-        <label class="field">
+        <label class="field filters__extra">
           <span class="field__label">Ordenar por</span>
           <select id="sort">
             <option value="oportunidade">Melhor oportunidade</option>
@@ -74,7 +75,7 @@
           </select>
         </label>
       </div>
-      <div class="filters__row filters__row--bands">
+      <div class="filters__row filters__row--bands filters__extra" id="filters-extra">
         <span class="field__label">Faixa de preço</span>
         <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
         <label class="toggle" title="Mostra a nota de oportunidade e a comissão estimada de cada oferta">

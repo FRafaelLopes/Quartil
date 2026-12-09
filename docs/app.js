@@ -37,6 +37,8 @@
     bands: $("#bands"),
     reset: $("#reset"),
     promoter: $("#promoter"),
+    filtersToggle: $("#filters-toggle"),
+    filters: $(".filters"),
     insight: $("#insight"),
     info: $("#results-info"),
     grid: $("#grid"),
@@ -189,6 +191,7 @@
     const sorter = sorters[state.sort] || sorters.oportunidade;
     state.filtered = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesBand(p)).sort(sorter);
     updateBandCounts();
+    updateFiltersToggle();
     renderInsight();
     renderGrid();
     writeUrlState();
@@ -457,6 +460,10 @@
       }
       applyFilters({ resetPaging: false });
     });
+    el.filtersToggle.addEventListener("click", () => {
+      const open = el.filters.classList.toggle("is-open");
+      el.filtersToggle.setAttribute("aria-expanded", String(open));
+    });
     el.more.addEventListener("click", () => {
       state.shown += PAGE_SIZE;
       applyFilters({ resetPaging: false });
@@ -469,6 +476,12 @@
   }
   function writePreference(key, value) {
     try { window.localStorage.setItem(key, value); } catch { /* sem persistência, segue funcionando */ }
+  }
+
+  /* No celular os filtros ficam recolhidos; o botão mostra quantos estão ativos. */
+  function updateFiltersToggle() {
+    const active = (state.category ? 1 : 0) + state.activeBands.size + (state.sort !== "oportunidade" ? 1 : 0);
+    el.filtersToggle.textContent = active ? `Filtros (${active})` : "Filtros";
   }
 
   function syncPromoterOptions() {

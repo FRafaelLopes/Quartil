@@ -1,8 +1,23 @@
-<p align="center"><img src="docs/assets/logo.png" alt="Quartil" width="400"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
+    <img src="docs/assets/logo-light.png" alt="Quartil" width="340">
+  </picture>
+</p>
 
 <p align="center"><strong>Ofertas medidas, comissões no automático.</strong></p>
 
 O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cada produto **só com os da mesma categoria**, de 🔥 *Muito Barato* a 🔴 *Muito Caro*. Depois gera links de afiliado e textos prontos para WhatsApp/Telegram, e publica tudo numa vitrine grátis no GitHub Pages.
+
+## Interface
+
+![Vitrine do Quartil](docs/assets/screenshots/vitrine.png)
+
+| Modo divulgador (tema escuro) | Celular |
+|---|---|
+| ![Modo divulgador com nota e comissão](docs/assets/screenshots/modo-divulgador-escuro.png) | <img src="docs/assets/screenshots/celular.png" alt="Vitrine no celular" width="260"> |
+
+<sub>As imagens usam produtos e fotos de exemplo. Na vitrine real, os produtos e as fotos vêm da Shopee.</sub>
 
 ## Como funciona
 
