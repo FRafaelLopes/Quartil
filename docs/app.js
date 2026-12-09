@@ -106,6 +106,7 @@
       init(await response.json());
     } catch (error) {
       el.updated.textContent = "Não foi possível carregar as ofertas.";
+      el.grid.replaceChildren();
       el.info.textContent = `Erro ao ler ${DATA_URL}: ${error.message}`;
     }
   }
@@ -793,6 +794,7 @@
     const fragment = document.createDocumentFragment();
     for (const product of visible) fragment.append(buildCard(product));
     el.grid.replaceChildren(fragment);
+    el.grid.setAttribute("aria-busy", "false");
 
     const total = state.filtered.length;
     el.empty.hidden = total > 0 || state.products.length === 0;
