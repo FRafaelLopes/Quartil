@@ -42,6 +42,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <meta name="theme-color" content="#1c1b21">
   <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
   <link rel="stylesheet" href="{root}style.css">
+  <script src="{root}brilho.js" defer></script>
   {jsonld}
 </head>
 <body>

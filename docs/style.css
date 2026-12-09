@@ -35,6 +35,7 @@
   --cta: #1d1c22;
   --cta-hover: #2e2d35;
   --cta-text: #ffffff;
+  --glow-on-accent: rgba(255, 255, 255, .15);
   --shadow-sm: none;
   --shadow-md: 0 1px 2px rgba(18, 17, 23, .04), 0 6px 18px rgba(18, 17, 23, .07);
   --shadow-lg: 0 20px 50px rgba(18, 17, 23, .22);
@@ -65,7 +66,7 @@
     --accent-strong: #b8a9f6;
     --accent-soft: #211d33;
     --action: #6550dc;
-    --action-hover: #7461e3;
+    --action-hover: #5a46d2;
     --focus: #a593f2;
     --positive: #4cb884;
     --sale: #c9453c;
@@ -75,6 +76,7 @@
     --cta: #e9e8ee;
     --cta-hover: #ffffff;
     --cta-text: #121116;
+    --glow-on-accent: rgba(255, 255, 255, .08);
     --shadow-lg: 0 24px 60px rgba(0, 0, 0, .6);
   }
 }
@@ -770,6 +772,30 @@ body:has(.pdp[open]) { overflow: hidden; }
 @media (any-hover: hover) {
   .btn:hover, .install:hover, .fav:hover, .pdp__close:hover { transform: scale(1.05); }
   .btn:active, .install:active, .fav:active, .pdp__close:active { transform: scale(.98); }
+}
+
+/* Brilho discreto que segue o mouse dentro dos botões (posição definida pelo brilho.js). */
+.btn, .install, .searchbar__button { position: relative; }
+.btn, .install, .searchbar__button, .pdp__close, .fav {
+  --glow: color-mix(in srgb, var(--accent) 16%, transparent);
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn--primary, .card__open:hover, .searchbar__button { --glow: var(--glow-on-accent); }
+.install { --glow: rgba(255, 255, 255, .1); }
+.btn::after, .install::after, .searchbar__button::after, .pdp__close::after, .fav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+@media (any-hover: hover) {
+  .btn:hover::after, .install:hover::after, .searchbar__button:hover::after, .pdp__close:hover::after, .fav:hover::after { opacity: 1; }
 }
 
 .more { display: flex; justify-content: center; margin: 28px 0 8px; }
