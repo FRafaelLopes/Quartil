@@ -880,6 +880,45 @@ body:has(.pdp[open]) { overflow: hidden; }
   .card__position { display: none; }
 }
 
+/* ---------- Vidro fosco ----------
+   Só onde há conteúdo passando por trás. Navegadores sem backdrop-filter
+   continuam com os fundos sólidos definidos acima. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar {
+    background: rgba(28, 27, 33, .86);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+  .catnav { background: transparent; border-top-color: rgba(255, 255, 255, .07); }
+
+  .pdp::backdrop {
+    background: rgba(14, 13, 18, .38);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .pdp__close {
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+  }
+  .pdp__close:hover { background: color-mix(in srgb, var(--surface-2) 85%, transparent); }
+
+  .fav {
+    background: rgba(255, 255, 255, .62);
+    border-color: rgba(255, 255, 255, .5);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+  .fav:hover, .fav[aria-pressed="true"] { background: rgba(255, 255, 255, .85); }
+
+  .toast {
+    background: rgba(24, 23, 28, .78);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
