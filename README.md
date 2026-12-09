@@ -61,6 +61,8 @@ Pré-requisitos gratuitos: [Python 3.11+](https://www.python.org/downloads/) e [
 
 Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualizada sozinha.
 
+**Onde fica a chave:** ela não é colocada no site. A vitrine é pública, e tudo o que está nela pode ser visto por qualquer visitante. A chave fica no arquivo `.env` do seu computador (que nunca vai para o GitHub) e nos *Secrets* do repositório, um cofre que só a busca automática consegue ler. É uma configuração feita uma vez só.
+
 **Atalho na área de trabalho:** abra a vitrine no Chrome ou no Edge e clique em **Instalar app**, no topo da página. O Quartil ganha um ícone e abre numa janela própria, como um programa. No celular Android funciona igual; no iPhone, use Compartilhar → *Adicionar à Tela de Início*.
 
 > Se não usou o assistente para enviar as chaves, cadastre-as em **Settings → Secrets and variables → Actions**: `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET`, `SHOPEE_AFFILIATE_TAG` e, se quiser o Telegram, `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.

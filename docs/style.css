@@ -294,6 +294,9 @@ a { color: inherit; }
 .setup__steps li strong { font-weight: 600; }
 .setup__steps li::marker { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .setup code { font-size: .85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
+.setup .setup__note { display: flex; gap: 10px; align-items: flex-start; margin: -4px 0 18px; padding: 12px 14px; max-width: 760px; font-size: .86rem; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.setup__note svg { flex-shrink: 0; margin-top: 3px; color: var(--text); }
+.setup__note strong { color: var(--text); font-weight: 600; }
 .setup__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .setup__actions .btn { padding: 9px 18px; font-size: .88rem; }
 .is-setup .shop, .is-setup .catnav, .is-setup .hero__stats { display: none; }

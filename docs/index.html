@@ -95,9 +95,10 @@
         <p>O Quartil busca as ofertas pela <strong>API oficial do Shopee Afiliados</strong>, que é gratuita e fica na sua conta de afiliado. Sem essa chave, ele não consegue iniciar a busca de produtos.</p>
         <ol class="setup__steps">
           <li>Peça acesso à <strong>Open API</strong> no painel do Shopee Afiliados e aguarde a aprovação.</li>
-          <li>Com o <strong>AppID</strong> e o <strong>Secret</strong> em mãos, rode o <code>configurar.bat</code> ou cadastre-os em <em>Settings → Secrets and variables → Actions</em> no GitHub (<code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code>).</li>
+          <li>Com o <strong>AppID</strong> e o <strong>Secret</strong> em mãos, no seu computador, dê dois cliques no <code>configurar.bat</code> (na pasta do Quartil) e cole os dois. Ele testa a chave e a guarda no seu repositório do GitHub. Se preferir fazer à mão, cadastre-os em <em>Settings → Secrets and variables → Actions</em> (<code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code>).</li>
           <li>Na aba <strong>Actions</strong>, rode <em>Atualizar ofertas</em>. Depois disso, as ofertas se atualizam sozinhas 3 vezes por dia.</li>
         </ol>
+        <p class="setup__note"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><strong>Por que a chave não é colocada aqui no site?</strong> Esta vitrine é pública: tudo o que fica nela pode ser visto por qualquer visitante. A chave fica guardada nos <em>Secrets</em> do GitHub, um cofre do seu repositório que só a busca automática consegue ler. Você faz isso uma vez só; depois, é só usar a vitrine.</span></p>
         <div class="setup__actions">
           <a class="btn btn--primary" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener">Pedir acesso à API</a>
           <a class="btn btn--ghost" href="https://github.com/FRafaelLopes/Quartil#instalação" target="_blank" rel="noopener">Ver passo a passo</a>
