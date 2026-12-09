@@ -109,3 +109,27 @@ def test_scraper_extracts_both_json_formats():
     assert first.imagem_url == "https://down-br.img.susercontent.com/file/abc"
     assert second.preco_atual == 45.9 and second.percentual_desconto == 20 and second.preco_original == 57.37
     assert third is None
+
+
+def test_category_quota_is_shared_between_keywords(settings):
+    """Cada palavra-chave contribui; a primeira não ocupa a categoria sozinha."""
+
+    class EndlessClient:
+        def __init__(self):
+            self.next_id = 1000
+
+        def product_offers(self, keyword=None, cat_id=None, sort_type=2, page=1, limit=20):
+            nodes = []
+            for _ in range(limit):
+                self.next_id += 1
+                nodes.append({**NODE, "itemId": self.next_id, "productName": f"{keyword} {self.next_id}"})
+            return nodes, True
+
+    cfg = config.load_settings(items_per_keyword=30, max_items_per_category=120, api_commission_queries=2)
+    products = shopee_api.collect_category(EndlessClient(), CATEGORY, cfg)
+    per_keyword = {}
+    for product in products:
+        per_keyword[product.palavra_chave] = per_keyword.get(product.palavra_chave, 0) + 1
+    assert len(products) <= 120
+    assert all(per_keyword.get(kw, 0) > 0 for kw in CATEGORY.keywords)
+    assert max(per_keyword[kw] for kw in CATEGORY.keywords) <= 30

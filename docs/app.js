@@ -3,6 +3,9 @@
 
   const DATA_URL = "data/produtos.json";
   const PAGE_SIZE = 48;
+  const VERSION_URL = "versao.json";
+  const UPSTREAM_REPO = "FRafaelLopes/Quartil";
+  const UPDATE_CHECK_HOURS = 6;
   const DEFAULT_BANDS = [
     { id: "muito-barato", label: "Muito Barato", emoji: "🔥" },
     { id: "barato", label: "Barato", emoji: "💚" },
@@ -22,6 +25,7 @@
     promoter: false,
     filtered: [],
     shown: PAGE_SIZE,
+    update: null,
   };
 
   const $ = (selector) => document.querySelector(selector);
@@ -47,6 +51,10 @@
     empty: $("#empty"),
     more: $("#load-more"),
     toast: $("#toast"),
+    update: $("#update"),
+    updateText: $("#update-text"),
+    updateLink: $("#update-link"),
+    updateNotes: $("#update-notes"),
     template: $("#card-template"),
   };
 
@@ -110,6 +118,7 @@
     readUrlState();
     bindEvents();
     applyFilters();
+    checkForUpdate();
   }
 
   /* --------------------------------------------------------------- summary */
@@ -513,6 +522,7 @@
       state.promoter = el.promoter.checked;
       writePreference("quartil:promoter", state.promoter ? "1" : "0");
       syncPromoterOptions();
+      checkForUpdate();
       if (!state.promoter && state.sort === "comissao") {
         state.sort = "oportunidade";
         el.sort.value = state.sort;
@@ -545,6 +555,85 @@
 
   function syncPromoterOptions() {
     for (const option of el.sort.querySelectorAll("[data-promoter]")) option.hidden = !state.promoter;
+  }
+
+  /* ------------------------------------------------------- aviso de versão */
+  /* Só aparece no modo divulgador e só quando existe uma versão mais nova. */
+  const REPO_PATTERN = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+  const TAG_PATTERN = /^v?\d+(\.\d+){0,2}$/;
+
+  function parseVersion(value) {
+    return String(value || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  }
+
+  function isNewer(candidate, current) {
+    const a = parseVersion(candidate);
+    const b = parseVersion(current);
+    for (let i = 0; i < 3; i += 1) {
+      if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    }
+    return false;
+  }
+
+  /* Repositório deste site, deduzido do endereço do GitHub Pages (dono.github.io/repo). */
+  function siteRepository() {
+    const host = location.hostname.toLowerCase();
+    if (!host.endsWith(".github.io")) return "";
+    const owner = host.slice(0, -".github.io".length);
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    const repo = first && !first.includes(".") ? `${owner}/${first}` : `${owner}/${host}`;
+    return REPO_PATTERN.test(repo) ? repo : "";
+  }
+
+  async function latestRelease() {
+    try {
+      const cached = JSON.parse(readPreference("quartil:latest") || "null");
+      if (cached && TAG_PATTERN.test(cached.tag) && Date.now() - cached.at < UPDATE_CHECK_HOURS * 3600e3) return cached.tag;
+    } catch { /* cache inválido: consulta de novo */ }
+    /* Lista as versões (inclui pré-lançamentos) e fica com a de número mais alto. */
+    const response = await fetch(`https://api.github.com/repos/${UPSTREAM_REPO}/releases?per_page=10`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!response.ok) return "";
+    const releases = await response.json();
+    const tag = (Array.isArray(releases) ? releases : [])
+      .filter((release) => release && !release.draft && TAG_PATTERN.test(String(release.tag_name || "")))
+      .map((release) => String(release.tag_name))
+      .reduce((best, candidate) => (!best || isNewer(candidate, best) ? candidate : best), "");
+    if (!tag) return "";
+    writePreference("quartil:latest", JSON.stringify({ tag, at: Date.now() }));
+    return tag;
+  }
+
+  async function checkForUpdate() {
+    if (!el.update) return;
+    if (!state.promoter) {
+      el.update.hidden = true;
+      return;
+    }
+    if (state.update === null) {
+      state.update = false;
+      try {
+        const response = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const current = response.ok ? String((await response.json()).versao || "") : "";
+        const latest = current ? await latestRelease() : "";
+        if (latest && isNewer(latest, current)) state.update = { current, latest };
+      } catch {
+        state.update = false; /* sem internet ou API indisponível: simplesmente não mostra o aviso */
+      }
+    }
+    if (!state.update) return;
+
+    const { current, latest } = state.update;
+    const repo = siteRepository();
+    const isCopy = repo && repo.toLowerCase() !== UPSTREAM_REPO.toLowerCase();
+    el.updateText.textContent = `Você está na v${current.replace(/^v/i, "")} e a ${latest.startsWith("v") ? latest : `v${latest}`} já saiu.` +
+      (isCopy ? " Clique em Atualizar e depois em \"Run workflow\"." : "");
+    el.updateNotes.href = `https://github.com/${UPSTREAM_REPO}/releases/tag/${encodeURIComponent(latest)}`;
+    el.updateLink.href = isCopy
+      ? `https://github.com/${repo}/actions/workflows/atualizar_quartil.yml`
+      : `https://github.com/${UPSTREAM_REPO}/releases`;
+    el.update.hidden = !state.promoter;
   }
 
   load();

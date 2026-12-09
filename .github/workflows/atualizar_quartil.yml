@@ -1,0 +1,71 @@
+name: Atualizar Quartil
+
+# Traz a versão mais recente do Quartil para a sua cópia (fork), mantendo as
+# suas ofertas, o histórico de preços e as configurações.
+# Para rodar: aba Actions > "Atualizar Quartil" > Run workflow.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-deals
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: FRafaelLopes/Quartil
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Trazer a versão mais recente
+        run: |
+          if [ "$GITHUB_REPOSITORY" = "$UPSTREAM" ]; then
+            echo "Este é o repositório original; não há o que atualizar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch --no-tags upstream main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Você já está na versão mais recente."
+            exit 0
+          fi
+
+          # O token automático do GitHub não pode alterar arquivos de automação.
+          if git diff --name-only HEAD...upstream/main | grep -q '^\.github/workflows/'; then
+            echo "::error title=Atualize pelo botão Sync fork::Esta versão muda os arquivos de automação. Abra a página do seu repositório no GitHub e clique em 'Sync fork' > 'Update branch'."
+            exit 1
+          fi
+
+          read_version() { sed -n 's/.*"versao"[^"]*"\([^"]*\)".*/\1/p' docs/versao.json 2>/dev/null | head -n 1; }
+          old_version=$(read_version); old_version=${old_version:-?}
+          git merge --no-commit --no-ff -X theirs upstream/main || true
+
+          # Mantém os dados desta cópia: ofertas, histórico, páginas geradas.
+          for path in data docs/data docs/categoria docs/sitemap.xml docs/robots.txt; do
+            if git cat-file -e "HEAD:${path}" 2>/dev/null; then
+              git checkout HEAD -- "$path"
+            fi
+          done
+
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "::error title=Conflito na atualização::Arquivos alterados por você e pela nova versão: $(git diff --name-only --diff-filter=U | tr '\n' ' '). Use 'Sync fork' na página do repositório."
+            exit 1
+          fi
+
+          new_version=$(read_version); new_version=${new_version:-?}
+          git commit -m "Atualiza Quartil de v${old_version} para v${new_version}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "::notice title=Quartil atualizado::Versão ${new_version} instalada. O site é republicado em alguns minutos."

@@ -324,19 +324,23 @@ def collect_category(client: ShopeeAffiliateAPI, category: Category, settings: S
     found: dict[str, Product] = {}
     # (rótulo, palavra-chave, id da categoria, ordenação, alvo de itens)
     queries: list[tuple[str, str | None, int | None, int, int]] = []
-    if category.shopee_cat_id:
-        queries.append((f"cat:{category.shopee_cat_id}", None, category.shopee_cat_id,
-                        SORT_ITEM_SOLD_DESC, settings.items_per_keyword))
-    queries.extend((kw, kw, None, SORT_ITEM_SOLD_DESC, settings.items_per_keyword) for kw in category.keywords)
     # Consultas extras ordenadas por comissão: trazem itens que pagam melhor.
     # A demanda continua filtrada por MIN_SALES e pesa na nota de oportunidade.
     commission_target = max(5, settings.items_per_keyword // 2)
+    reserved_for_commission = commission_target * min(settings.api_commission_queries, len(category.keywords))
+    sales_cap = max(1, settings.max_items_per_category - reserved_for_commission)
+
+    # A cota de mais vendidos é dividida igualmente entre as buscas: assim a
+    # primeira palavra-chave não ocupa a categoria inteira sozinha.
+    sales_queries = len(category.keywords) + (1 if category.shopee_cat_id else 0)
+    share = max(5, min(settings.items_per_keyword, -(-sales_cap // max(1, sales_queries))))
+    if category.shopee_cat_id:
+        queries.append((f"cat:{category.shopee_cat_id}", None, category.shopee_cat_id, SORT_ITEM_SOLD_DESC, share))
+    queries.extend((kw, kw, None, SORT_ITEM_SOLD_DESC, share) for kw in category.keywords)
     queries.extend(
         (f"{kw} [comissão]", kw, None, SORT_COMMISSION_DESC, commission_target)
         for kw in category.keywords[: settings.api_commission_queries]
     )
-    reserved_for_commission = commission_target * min(settings.api_commission_queries, len(category.keywords))
-    sales_cap = max(1, settings.max_items_per_category - reserved_for_commission)
 
     for label, keyword, cat_id, sort_type, target in queries:
         cap = settings.max_items_per_category if sort_type == SORT_COMMISSION_DESC else sales_cap

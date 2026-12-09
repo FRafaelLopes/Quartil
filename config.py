@@ -86,45 +86,57 @@ class Category:
 CATEGORIES: tuple[Category, ...] = (
     Category("eletronicos", "Eletrônicos", (
         "fone de ouvido bluetooth", "smartwatch", "caixa de som bluetooth", "carregador turbo usb c",
+        "fone sem fio", "camera wifi", "lampada inteligente", "microfone lapela", "controle gamer",
     )),
     Category("informatica", "Informática", (
         "mouse sem fio", "teclado mecanico", "ssd", "hub usb c", "suporte notebook",
+        "headset gamer", "webcam full hd", "pendrive", "mousepad gamer", "roteador wifi",
     )),
     Category("celulares-acessorios", "Celulares e Acessórios", (
         "capinha celular", "pelicula 3d", "cabo usb c", "power bank",
+        "carregador sem fio", "suporte celular mesa", "fone com fio", "ring light", "cartao de memoria",
     )),
     Category("casa-cozinha", "Casa e Cozinha", (
         "organizador de cozinha", "jogo de panelas", "garrafa termica", "potes hermeticos", "utensilios de silicone",
+        "air fryer acessorios", "jogo de facas", "mixer portatil", "escorredor de louca",
     )),
     Category("casa-decoracao", "Casa e Decoração", (
         "luminaria led", "fita led", "tapete sala", "organizador guarda roupa",
+        "cortina blackout", "jogo de cama", "quadro decorativo", "espelho decorativo", "almofada decorativa",
     )),
     Category("moda-feminina", "Moda Feminina", (
         "vestido feminino", "conjunto feminino", "bolsa feminina", "cropped feminino",
+        "calca jeans feminina", "biquini", "sandalia feminina", "legging", "blusa feminina",
     )),
     Category("moda-masculina", "Moda Masculina", (
         "camiseta masculina", "bermuda masculina", "tenis masculino", "relogio masculino",
+        "calca masculina", "moletom masculino", "carteira masculina", "chinelo masculino", "camisa polo",
     )),
     Category("beleza", "Beleza e Cuidados", (
         "skincare", "perfume feminino", "maquiagem", "secador de cabelo", "escova alisadora",
+        "perfume masculino", "protetor solar", "prancha de cabelo", "kit pinceis maquiagem", "hidratante corporal",
     )),
     Category("ferramentas", "Ferramentas", (
         "parafusadeira", "jogo de chaves", "trena laser", "kit ferramentas", "furadeira",
+        "lanterna led", "alicate", "nivel a laser", "lavadora alta pressao",
     )),
     Category("esporte-fitness", "Esporte e Fitness", (
         "garrafa academia", "elastico exercicio", "tapete yoga", "corda de pular",
+        "halteres", "luva academia", "roupa de academia", "bicicleta acessorios", "bola de futebol",
     )),
     Category("bebes-infantil", "Bebês e Infantil", (
         "brinquedo educativo", "roupa bebe", "mordedor bebe", "brinquedo infantil",
+        "lego", "boneca", "mochila infantil", "body bebe", "fralda de pano",
     )),
     Category("pet", "Pet Shop", (
         "brinquedo cachorro", "cama pet", "arranhador gato", "comedouro pet",
+        "coleira", "roupa pet", "fonte para gatos", "tapete higienico", "caixa de transporte pet",
     )),
     Category("automotivo", "Automotivo", (
         "suporte celular carro", "aspirador automotivo", "capa banco carro", "carregador veicular",
+        "camera de re", "organizador porta malas", "lampada led farol", "tapete automotivo", "cheirinho carro",
     )),
 )
-
 CATEGORIES_BY_SLUG: dict[str, Category] = {c.slug: c for c in CATEGORIES}
 
 
@@ -257,8 +269,8 @@ def load_settings(**overrides: object) -> Settings:
         api_endpoint=_env_str("SHOPEE_API_URL", "https://open-api.affiliate.shopee.com.br/graphql"),
         api_timeout=_env_int("API_TIMEOUT_SECONDS", 30, minimum=5),
         api_min_interval=_env_float("API_MIN_INTERVAL", 0.6, minimum=0.0),
-        items_per_keyword=_env_int("ITEMS_PER_KEYWORD", 20, minimum=1),
-        max_items_per_category=_env_int("MAX_ITEMS_PER_CATEGORY", 60, minimum=1),
+        items_per_keyword=_env_int("ITEMS_PER_KEYWORD", 30, minimum=1),
+        max_items_per_category=_env_int("MAX_ITEMS_PER_CATEGORY", 120, minimum=1),
         min_sales=_env_int("MIN_SALES", 0, minimum=0),
         price_percentiles=_parse_percentiles(_env_str("PRICE_PERCENTILES")),
         min_items_for_percentile=_env_int("MIN_ITEMS_FOR_PERCENTILE", 8, minimum=3),

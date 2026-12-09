@@ -40,7 +40,8 @@ Pré-requisitos gratuitos: [Python 3.11+](https://www.python.org/downloads/) e [
 2. Rode o assistente, que pede as suas chaves, testa a API e (opcional) envia tudo para o GitHub:
    - **Windows:** dois cliques em `configurar.bat`
    - **Linux/macOS:** `pip install -r requirements.txt && python configurar.py`
-3. No GitHub, ative estas duas configurações:
+3. No GitHub, ative estas configurações:
+   - **Aba Actions:** clique em *I understand my workflows, go ahead and enable them* (forks começam com as automações desligadas).
    - **Settings → Actions → General → Workflow permissions:** *Read and write*.
    - **Settings → Pages:** branch `main`, pasta `/docs`.
 
@@ -54,7 +55,7 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualiza
 |---|---|
 | **Régua de preço** | Percentis por categoria: abaixo do P15 é *Muito Barato*, acima do P85 é *Muito Caro*. |
 | **Nota de oportunidade** | De 0 a 100: combina preço, queda real, desconto, vendas e comissão estimada em R$. |
-| **Histórico de preços** | Detecta "📉 menor preço em N dias", que é mais confiável que o "de/por" da loja. |
+| **Histórico de preços** | Detecta "menor preço em N dias", que é mais confiável que o "de/por" da loja. |
 | **Preço honesto** | Produto com variações aparece como "a partir de", nunca com um "de/por" enganoso. |
 | **Modo divulgador** | Na vitrine, mostra a nota e a comissão de cada oferta. |
 | **Bot do Telegram** | Posta as melhores ofertas sem repetir, e nunca posta link sem comissão. |
@@ -79,6 +80,15 @@ As categorias e palavras-chave ficam em `config.py`. Todos os ajustes estão com
 1. Crie um bot com o **@BotFather** e copie o token.
 2. Adicione o bot como **administrador** do seu canal.
 3. Rode o `configurar.py` de novo e responda "s" quando ele perguntar sobre o Telegram.
+
+## Atualizar para a versão mais recente
+
+Com o **modo divulgador** ligado, a vitrine avisa quando sai uma versão nova do Quartil. O aviso só aparece quando existe uma.
+
+1. Clique em **Atualizar** no aviso. Ele abre a automação *Atualizar Quartil* no seu repositório.
+2. Clique em **Run workflow**.
+
+A atualização traz o código novo e mantém as suas ofertas, o histórico de preços e as suas chaves. Se a versão nova mudar arquivos de automação, o GitHub pede que você use o botão **Sync fork** na página do repositório.
 
 ## Problemas comuns
 
