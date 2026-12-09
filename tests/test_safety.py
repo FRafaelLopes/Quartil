@@ -5,7 +5,6 @@ import pytest
 import requests
 
 import config
-import scraper
 import shopee_api
 from affiliate import AffiliateLinker, build_copy
 from models import Product, is_safe_shopee_url, safe_image_url
@@ -107,21 +106,6 @@ def test_telegram_token_never_in_error(settings, monkeypatch):
         TelegramPublisher(tg, session=Boom()).send_test()
     assert token not in str(info.value)
     assert info.value.__cause__ is None
-
-
-@pytest.mark.parametrize("payload, expected", [
-    ({"is_login": False, "error": 90309999, "redirect_to_error_page": True}, "login"),
-    ({"is_login": True, "error": 90309999}, "blocked"),
-    ({"items": []}, None),
-    ([], None),
-])
-def test_scraper_detects_shopee_block_payload(payload, expected):
-    assert scraper.detect_block_signal(payload) == expected
-
-
-def test_scraper_rejects_wrong_price_scale():
-    raw = {"itemid": 1, "shopid": 2, "name": "X", "price": 1500}
-    assert scraper.raw_item_to_product(raw, CATEGORY, "k") is None
 
 
 def test_copy_has_no_unescaped_title_injection_in_telegram(mk):

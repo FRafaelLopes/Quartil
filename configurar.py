@@ -203,7 +203,7 @@ def run_wizard() -> int:
     tag = ask("ID de afiliado (número do seu perfil; Enter para pular)", env.get("SHOPEE_AFFILIATE_TAG", ""),
               pattern=r"[A-Za-z0-9]{3,40}", required=False, hint="Use só letras e números.")
 
-    updates = {"COLLECTOR_MODE": "api", "SHOPEE_APP_ID": app_id, "SHOPEE_APP_SECRET": secret,
+    updates = {"SHOPEE_APP_ID": app_id, "SHOPEE_APP_SECRET": secret,
                "SHOPEE_AFFILIATE_TAG": tag}
     write_env(ENV_PATH, updates)
     print(f"\n✓ Chaves salvas em {ENV_PATH.name}.")

@@ -2,7 +2,6 @@ import hashlib
 import json
 
 import config
-import scraper
 import shopee_api
 
 CATEGORY = config.CATEGORIES_BY_SLUG["eletronicos"]
@@ -91,24 +90,6 @@ def test_generate_short_link_sanitizes_sub_ids():
     assert link == "https://s.shopee.com.br/x"
     query = json.loads(client.session.calls[0][0])["query"]
     assert '"quartil"' in query and '"casacozinha"' in query
-
-
-def test_scraper_extracts_both_json_formats():
-    payload = {"data": {"items": [
-        {"itemid": 1, "shopid": 2, "item_basic": {
-            "itemid": 1, "shopid": 2, "name": "Cabo USB", "price": 1990000, "price_before_discount": 3990000,
-            "historical_sold": 2500, "image": "abc", "item_rating": {"rating_star": 4.7}}},
-        {"itemid": 3, "shopid": 4, "item_card_displayed_asset": {"name": "Mouse", "image": "def"},
-         "item_card_display_price": {"price": 4590000, "discount": "-20%"},
-         "item_card_display_sold_count": {"historical_sold_count": 800}},
-        {"itemid": 5, "shopid": 6, "name": "Sem preço"},
-    ]}}
-    products = [scraper.raw_item_to_product(raw, CATEGORY, "kw") for raw in scraper.iter_raw_items(payload)]
-    first, second, third = products
-    assert first.preco_atual == 19.9 and first.percentual_desconto == 50 and first.avaliacao == 4.7
-    assert first.imagem_url == "https://down-br.img.susercontent.com/file/abc"
-    assert second.preco_atual == 45.9 and second.percentual_desconto == 20 and second.preco_original == 57.37
-    assert third is None
 
 
 def test_category_quota_is_shared_between_keywords(settings):

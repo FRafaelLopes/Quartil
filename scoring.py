@@ -8,7 +8,7 @@ avaliação) e pagar bem (comissão estimada em R$). Pesos:
     queda real vs. histórico        20%   (só conta com histórico)
     desconto anunciado              10%
     demanda (vendas, escala log)    25%
-    comissão estimada em R$         20%   (neutra quando desconhecida, ex.: scraper)
+    comissão estimada em R$         20%   (neutra quando a API não informa)
 
 Multiplicadores: avaliação < 4.0 reduz a nota; "menor preço histórico" dá bônus;
 produtos de coleta anterior (desatualizados) são penalizados.

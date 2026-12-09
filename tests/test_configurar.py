@@ -3,14 +3,14 @@ import configurar
 
 def test_write_env_preserves_comments_and_updates_keys(tmp_path, monkeypatch):
     example = tmp_path / ".env.example"
-    example.write_text("# comentário\nCOLLECTOR_MODE=scraper\nSHOPEE_APP_ID=\nOUTRA=1\n", encoding="utf-8")
+    example.write_text("# comentário\nLOG_LEVEL=DEBUG\nSHOPEE_APP_ID=\nOUTRA=1\n", encoding="utf-8")
     monkeypatch.setattr(configurar, "ENV_EXAMPLE", example)
     env = tmp_path / ".env"
 
-    configurar.write_env(env, {"COLLECTOR_MODE": "api", "SHOPEE_APP_ID": "123", "NOVA": "x"})
+    configurar.write_env(env, {"LOG_LEVEL": "INFO", "SHOPEE_APP_ID": "123", "NOVA": "x"})
     text = env.read_text(encoding="utf-8")
     assert text.startswith("# comentário\n")
-    assert configurar.read_env(env) == {"COLLECTOR_MODE": "api", "SHOPEE_APP_ID": "123", "OUTRA": "1", "NOVA": "x"}
+    assert configurar.read_env(env) == {"LOG_LEVEL": "INFO", "SHOPEE_APP_ID": "123", "OUTRA": "1", "NOVA": "x"}
 
     configurar.write_env(env, {"SHOPEE_APP_ID": "456"})
     assert configurar.read_env(env)["SHOPEE_APP_ID"] == "456"

@@ -11,9 +11,6 @@ venv/
 .pytest_cache/
 .mypy_cache/
 
-# Playwright / navegador (contém cookies de login!)
-.browser_profile/
-
 # Logs locais
 logs/
 *.log
@@ -23,3 +20,6 @@ logs/
 Thumbs.db
 .idea/
 .vscode/
+
+# Perfis de navegador antigos (podem conter cookies de login)
+.browser_profile/

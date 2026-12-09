@@ -126,18 +126,9 @@ A atualização traz o código novo e mantém as suas ofertas, o histórico de p
 | `Cadastre SHOPEE_APP_ID...` no Actions | Faltam os Secrets no GitHub. |
 | Vitrine vazia | Ela é preenchida na primeira coleta. Confira se o Pages aponta para `/docs`. |
 
-## Modo experimental (sem API)
-
-O `scraper.py` coleta direto do site da Shopee usando o seu IP de casa. A Shopee **exige login** e pode bloquear a coleta, então ele **não é recomendado** para o dia a dia. Para usar:
-
-```bash
-pip install -r requirements-scraper.txt
-python -m playwright install chromium
-python main.py --login
-python main.py --mode scraper
-```
-
 ## Uso responsável
+
+O Quartil usa **somente a API oficial do Shopee Afiliados**, com as suas próprias chaves. Ele não abre o site da Shopee com robôs, não faz login automático e não coleta páginas. Assim, a sua conta de afiliado fica dentro das regras do programa.
 
 Os links são de afiliado: deixe isso claro para quem compra. Preços mudam rápido, e a copy já avisa isso.
 

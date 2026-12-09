@@ -7,11 +7,6 @@ on:
     - cron: "23 3,12,19 * * *"
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Modo de coleta"
-        type: choice
-        options: [api, auto, scraper]
-        default: api
       telegram:
         description: "Publicar no Telegram nesta execução"
         type: boolean
@@ -29,7 +24,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      COLLECTOR_MODE: ${{ inputs.mode || vars.COLLECTOR_MODE || 'api' }}
       SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
       SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
       SHOPEE_AFFILIATE_TAG: ${{ secrets.SHOPEE_AFFILIATE_TAG }}
@@ -45,7 +39,7 @@ jobs:
       - name: Verificar configuração
         id: check
         run: |
-          if [ "$COLLECTOR_MODE" = "api" ] && { [ -z "$SHOPEE_APP_ID" ] || [ -z "$SHOPEE_APP_SECRET" ]; }; then
+          if [ -z "$SHOPEE_APP_ID" ] || [ -z "$SHOPEE_APP_SECRET" ]; then
             echo "::warning title=Quartil aguardando chaves::Cadastre SHOPEE_APP_ID e SHOPEE_APP_SECRET em Settings > Secrets and variables > Actions. Coleta pulada."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
@@ -68,12 +62,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Instalar Chromium (somente modos scraper/auto)
-        if: steps.check.outputs.ready == 'true' && env.COLLECTOR_MODE != 'api'
-        run: |
-          pip install -r requirements-scraper.txt
-          python -m playwright install --with-deps chromium
 
       - name: Rodar pipeline
         if: steps.check.outputs.ready == 'true'

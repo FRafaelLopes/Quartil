@@ -18,7 +18,6 @@ ISOLATED_ENV = {
     "TELEGRAM_BOT_TOKEN": "",
     "TELEGRAM_CHAT_ID": "",
     "SITE_URL": "https://exemplo.github.io/quartil",
-    "COLLECTOR_MODE": "api",
 }
 
 

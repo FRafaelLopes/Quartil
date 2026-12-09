@@ -102,7 +102,7 @@ def test_pipeline_end_to_end(settings, mk, monkeypatch):
     assert sum(p["desatualizado"] for p in data["produtos"]) == 4
 
     before = out.read_text(encoding="utf-8")
-    assert _run(monkeypatch, [], "scraper") == 1
+    assert _run(monkeypatch, []) == 1
     assert out.read_text(encoding="utf-8") == before
 
 

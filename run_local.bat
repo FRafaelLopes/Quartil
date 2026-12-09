@@ -1,9 +1,7 @@
 @echo off
 REM ======================================================================
-REM  Quartil: execução local no Windows (IP residencial)
-REM  Uso:  run_local.bat            -> modo scraper (padrão deste script)
-REM        run_local.bat api        -> modo API
-REM        run_local.bat auto       -> API com fallback para o scraper
+REM  Quartil: execução local no Windows (no seu computador)
+REM  Uso:  run_local.bat            -> coleta pela API oficial do Shopee Afiliados
 REM  Log:  logs\run_local.log
 REM ======================================================================
 setlocal EnableExtensions
@@ -13,8 +11,6 @@ cd /d "%~dp0"
 if not exist logs mkdir logs
 set "LOG=logs\run_local.log"
 set "PYTHONUTF8=1"
-set "MODE=%~1"
-if "%MODE%"=="" set "MODE=api"
 
 call :main >> "%LOG%" 2>&1
 set "RC=%ERRORLEVEL%"
@@ -27,7 +23,7 @@ exit /b %RC%
 
 :main
 echo.
-echo ==================== %DATE% %TIME% (modo %MODE%) ====================
+echo ==================== %DATE% %TIME% ====================
 
 if not exist ".venv\Scripts\python.exe" (
   echo [setup] Criando ambiente virtual...
@@ -39,17 +35,6 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\python.exe" -m pip install --upgrade pip
   ".venv\Scripts\python.exe" -m pip install -r requirements.txt
   if errorlevel 1 exit /b 3
-)
-
-if not "%MODE%"=="api" (
-  ".venv\Scripts\python.exe" -c "import playwright" 2>nul
-  if errorlevel 1 (
-    echo [setup] Instalando o modo experimental scraper...
-    ".venv\Scripts\python.exe" -m pip install -r requirements-scraper.txt
-    if errorlevel 1 exit /b 3
-    ".venv\Scripts\python.exe" -m playwright install chromium
-    if errorlevel 1 exit /b 4
-  )
 )
 
 where git >nul 2>nul
@@ -65,8 +50,8 @@ if errorlevel 1 (
   exit /b 6
 )
 
-echo [pipeline] Rodando main.py --mode %MODE%
-".venv\Scripts\python.exe" main.py --mode %MODE%
+echo [pipeline] Rodando main.py
+".venv\Scripts\python.exe" main.py
 if errorlevel 1 (
   echo [erro] Pipeline falhou; nada sera publicado.
   exit /b 7
@@ -79,7 +64,7 @@ if not errorlevel 1 (
   exit /b 0
 )
 
-git commit -m "chore(dados): ofertas atualizadas localmente (%MODE%)"
+git commit -m "chore(dados): ofertas atualizadas localmente"
 if errorlevel 1 exit /b 8
 git push
 if errorlevel 1 (

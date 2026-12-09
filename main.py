@@ -1,13 +1,11 @@
 """Quartil: orquestrador do pipeline.
 
-    coleta (API ou scraper) -> deduplicação -> reaproveitamento de categorias vazias
+    coleta (API oficial do Shopee Afiliados) -> deduplicação -> reaproveitamento de categorias vazias
     -> classificação por categoria -> links de afiliado + copy -> docs/data/produtos.json
 
 Exemplos:
-    python main.py                       # usa COLLECTOR_MODE do .env
-    python main.py --mode scraper        # força o scraper (IP residencial)
+    python main.py
     python main.py --categories pet,beleza --dry-run
-    python main.py --login               # abre o navegador para salvar o login da Shopee
 """
 from __future__ import annotations
 
@@ -30,7 +28,6 @@ from config import (
     PROJECT_NAME,
     PROJECT_TAGLINE,
     SCHEMA_VERSION,
-    VALID_MODES,
     Category,
     Settings,
     load_settings,
@@ -50,12 +47,9 @@ log = logging.getLogger("quartil")
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=f"{PROJECT_NAME}: {PROJECT_TAGLINE}")
-    parser.add_argument("--mode", choices=VALID_MODES, help="sobrescreve COLLECTOR_MODE")
     parser.add_argument("--categories", help="slugs separados por vírgula (padrão: todas)")
     parser.add_argument("--output", help="caminho do JSON de saída (padrão: OUTPUT_PATH)")
     parser.add_argument("--dry-run", action="store_true", help="executa tudo mas não grava arquivos")
-    parser.add_argument("--headful", action="store_true", help="scraper com janela visível (depuração)")
-    parser.add_argument("--login", action="store_true", help="abre o navegador para login manual na Shopee")
     parser.add_argument("--list-categories", action="store_true", help="lista as categorias configuradas")
     parser.add_argument("--no-telegram", action="store_true", help="não publica no Telegram nesta execução")
     parser.add_argument("--telegram-test", action="store_true", help="envia uma mensagem de teste ao Telegram")
@@ -104,50 +98,12 @@ def _run_api(settings: Settings, categories: tuple[Category, ...]) -> tuple[list
     return collect_with_api(settings, categories)
 
 
-def _run_scraper(settings: Settings, categories: tuple[Category, ...]) -> list[Product]:
-    from scraper import collect_with_scraper
-
-    return collect_with_scraper(settings, categories)
-
-
-def _api_client_for_links(settings: Settings) -> Any:
-    if not settings.has_api_credentials:
-        return None
-    from shopee_api import ShopeeAffiliateAPI
-
-    return ShopeeAffiliateAPI.from_settings(settings)
-
-
 def collect(settings: Settings, categories: tuple[Category, ...]) -> tuple[list[Product], str, Any]:
-    """Retorna (produtos, fonte_usada, cliente_api_ou_None)."""
-    mode = settings.collector_mode
-
-    if mode == "api":
-        if not settings.has_api_credentials:
-            raise SystemExit("COLLECTOR_MODE=api exige SHOPEE_APP_ID e SHOPEE_APP_SECRET.")
-        products, client = _run_api(settings, categories)
-        return products, "api", client
-
-    if mode == "auto" and settings.has_api_credentials:
-        try:
-            products, client = _run_api(settings, categories)
-            if products:
-                return products, "api", client
-            log.warning("API não retornou produtos; tentando o scraper.")
-        except ShopeeAPIError as exc:
-            log.error("Falha na API (%s); tentando o scraper.", exc)
-            if exc.hint:
-                log.error("Como resolver: %s", exc.hint)
-            if exc.is_auth_error:
-                # Credenciais recusadas: não adianta tentar gerar short-links com elas.
-                return _run_scraper(settings, categories), "scraper", None
-        except Exception as exc:  # noqa: BLE001 - no modo auto qualquer falha da API aciona o fallback
-            log.error("Falha na API (%s); tentando o scraper.", exc)
-        return _run_scraper(settings, categories), "scraper", _api_client_for_links(settings)
-
-    if mode == "auto":
-        log.info("Sem credenciais da API: usando o scraper.")
-    return _run_scraper(settings, categories), "scraper", _api_client_for_links(settings)
+    """Retorna (produtos, fonte_usada, cliente_api). A única fonte é a API oficial do Shopee Afiliados."""
+    if not settings.has_api_credentials:
+        raise SystemExit("O Quartil exige SHOPEE_APP_ID e SHOPEE_APP_SECRET (API oficial do Shopee Afiliados).")
+    products, client = _run_api(settings, categories)
+    return products, "api", client
 
 
 # ---------------------------------------------------------------------------
@@ -258,23 +214,15 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    overrides: dict[str, Any] = {"collector_mode": args.mode}
+    overrides: dict[str, Any] = {}
     if args.output:
         overrides["output_path"] = Path(args.output).resolve()
-    if args.headful:
-        overrides["scraper_headless"] = False
     settings = load_settings(**overrides)
     setup_logging(settings.log_level)
 
     if args.list_categories:
         for category in CATEGORIES:
             print(f"{category.slug:24} {category.nome:26} {', '.join(category.keywords)}")
-        return 0
-
-    if args.login:
-        from scraper import open_login_browser
-
-        open_login_browser(settings)
         return 0
 
     if args.telegram_test:
@@ -287,9 +235,9 @@ def main(argv: list[str] | None = None) -> int:
 
     categories = select_categories(args.categories)
     started = time.monotonic()
-    log.info("%s | modo=%s | %d categorias", PROJECT_NAME, settings.collector_mode, len(categories))
+    log.info("%s | API oficial | %d categorias", PROJECT_NAME, len(categories))
 
-    if settings.collector_mode == "api" and not settings.has_api_credentials:
+    if not settings.has_api_credentials:
         log.error("O Quartil precisa da Shopee Affiliate Open API (gratuita, na sua conta do Shopee Afiliados).")
         log.error("Configure as chaves com: configurar.bat (Windows) ou python configurar.py")
         log.error("Ainda sem acesso? Solicite em %s → Open API e aguarde a aprovação.", "https://affiliate.shopee.com.br")

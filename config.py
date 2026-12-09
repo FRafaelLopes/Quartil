@@ -187,8 +187,6 @@ def _parse_percentiles(raw: str) -> tuple[float, float, float, float]:
 # ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
-VALID_MODES = ("api", "scraper", "auto")
-
 DEFAULT_AFFILIATE_TEMPLATE = (
     "{url}?utm_source=an_{tag}&utm_medium=affiliates&utm_campaign=id_{sub_id}&utm_content={product_id}"
 )
@@ -196,7 +194,6 @@ DEFAULT_AFFILIATE_TEMPLATE = (
 
 @dataclass(frozen=True)
 class Settings:
-    collector_mode: str
     app_id: str
     app_secret: str
     affiliate_tag: str
@@ -212,12 +209,6 @@ class Settings:
     shortlink_enabled: bool
     shortlink_max_calls: int
     affiliate_url_template: str
-    scraper_headless: bool
-    scraper_min_delay: float
-    scraper_max_delay: float
-    scraper_scroll_steps: int
-    scraper_timeout_ms: int
-    scraper_user_data_dir: Path
     output_path: Path
     shortlink_cache_path: Path
     timezone: str
@@ -249,21 +240,11 @@ class Settings:
 
 def load_settings(**overrides: object) -> Settings:
     """Monta as configurações a partir do ambiente. ``overrides`` vence o ambiente."""
-    mode = _env_str("COLLECTOR_MODE", "api").lower()
-    if mode not in VALID_MODES:
-        mode = "api"
-
-    min_delay = _env_float("SCRAPER_MIN_DELAY", 2.5, minimum=0.0)
-    max_delay = _env_float("SCRAPER_MAX_DELAY", 6.0, minimum=0.0)
-    if max_delay < min_delay:
-        min_delay, max_delay = max_delay, min_delay
-
     template = _env_str("AFFILIATE_URL_TEMPLATE", DEFAULT_AFFILIATE_TEMPLATE)
     if "{url}" not in template:
         template = DEFAULT_AFFILIATE_TEMPLATE
 
     settings = Settings(
-        collector_mode=mode,
         app_id=_env_str("SHOPEE_APP_ID"),
         app_secret=_env_str("SHOPEE_APP_SECRET"),
         affiliate_tag=_env_str("SHOPEE_AFFILIATE_TAG"),
@@ -279,12 +260,6 @@ def load_settings(**overrides: object) -> Settings:
         shortlink_enabled=_env_bool("SHORTLINK_ENABLED", True),
         shortlink_max_calls=_env_int("SHORTLINK_MAX_CALLS", 400, minimum=0),
         affiliate_url_template=template,
-        scraper_headless=_env_bool("SCRAPER_HEADLESS", True),
-        scraper_min_delay=min_delay,
-        scraper_max_delay=max_delay,
-        scraper_scroll_steps=_env_int("SCRAPER_SCROLL_STEPS", 6, minimum=1),
-        scraper_timeout_ms=_env_int("SCRAPER_TIMEOUT_MS", 45000, minimum=5000),
-        scraper_user_data_dir=_env_path("SCRAPER_USER_DATA_DIR", ".browser_profile"),
         output_path=_env_path("OUTPUT_PATH", "docs/data/produtos.json"),
         shortlink_cache_path=_env_path("SHORTLINK_CACHE_PATH", "data/shortlink_cache.json"),
         timezone=_env_str("TIMEZONE", "America/Sao_Paulo"),
