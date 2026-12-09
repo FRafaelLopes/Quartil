@@ -219,14 +219,33 @@ def build_payload(
     }
 
 
+def compact_json(payload: dict[str, Any]) -> str:
+    """JSON sem espaços, com cada item de lista em sua própria linha.
+
+    Fica bem menor que o JSON indentado e, como cada produto ocupa uma linha,
+    o Git guarda só as linhas que mudaram entre uma atualização e outra.
+    """
+
+    def dump(value: Any) -> str:
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+    parts = []
+    for key, value in payload.items():
+        if isinstance(value, list) and value:
+            body = "[\n" + ",\n".join(dump(item) for item in value) + "\n]"
+        else:
+            body = dump(value)
+        parts.append(dump(key) + ":" + body)
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
 def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     """Grava em arquivo temporário e troca de uma vez: o site nunca vê um JSON pela metade."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=1)
-            handle.write("\n")
+            handle.write(compact_json(payload))
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)

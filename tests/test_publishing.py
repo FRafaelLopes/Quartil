@@ -104,3 +104,16 @@ def test_pipeline_end_to_end(settings, mk, monkeypatch):
     before = out.read_text(encoding="utf-8")
     assert _run(monkeypatch, [], "scraper") == 1
     assert out.read_text(encoding="utf-8") == before
+
+
+def test_compact_json_roundtrip_and_size():
+    payload = {
+        "gerado_em": "2026-12-09T12:00:00-03:00",
+        "vazio": [],
+        "produtos": [{"id": str(i), "titulo": f"Produto ção {i}", "preco": i * 1.5, "tags": [1, 2]} for i in range(30)],
+    }
+    text = main.compact_json(payload)
+    assert json.loads(text) == payload
+    assert len(text) < len(json.dumps(payload, ensure_ascii=False, indent=1))
+    assert text.count("\n") == 30 + 6  # um produto por linha + 6 de estrutura
+    assert "ção" in text
