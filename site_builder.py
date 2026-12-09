@@ -185,7 +185,8 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         canonical=f'<link rel="canonical" href="{esc(site)}/categoria/">' if site else "",
         jsonld="", root="../", project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE), updated=updated,
         crumb="", heading="Categorias", lead="Escolha uma categoria para ver os melhores achados entre os mais vendidos.",
-        body='<ul class="category-list">' + "".join(index_rows) + "</ul>",
+        body='<ul class="category-list">' + ("".join(index_rows) or
+              "<li>As categorias aparecem aqui depois da primeira coleta de ofertas.</li>") + "</ul>",
     )
     (base / "index.html").write_text(index_page, encoding="utf-8")
 
