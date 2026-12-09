@@ -857,6 +857,17 @@ body:has(.pdp[open]) { overflow: hidden; }
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Modo de demonstração ---------- */
+.demo-banner { background: var(--accent-soft); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); font-size: .86rem; }
+.demo-banner__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 9px; }
+.demo-banner p { margin: 0; }
+.demo-banner strong { font-weight: 600; color: var(--accent-strong); }
+.demo-banner__exit { flex-shrink: 0; font-weight: 500; color: var(--accent-strong); text-underline-offset: 3px; }
+.demo-banner__exit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 640px) {
+  .demo-banner__inner { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+
 /* ---------- Responsivo ---------- */
 .filters__toggle { display: none; }
 

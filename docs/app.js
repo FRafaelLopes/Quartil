@@ -1,7 +1,10 @@
 (() => {
   "use strict";
 
-  const DATA_URL = "data/produtos.json";
+  /* Modo de demonstração (endereço com ?demo): produtos fictícios em docs/demo, sem nenhum link real. */
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  const DATA_URL = DEMO ? "demo/produtos.json" : "data/produtos.json";
+  const DEMO_LINK_MESSAGE = "Demonstração: os produtos são fictícios, então este botão não abre nenhum link.";
   const PAGE_SIZE = 48;
   const VERSION_URL = "versao.json";
   const UPSTREAM_REPO = "FRafaelLopes/Quartil";
@@ -89,8 +92,8 @@
   const LINK_HOSTS = ["shopee.com.br", "shope.ee"];
   function safeUrl(value, { shopeeOnly = true } = {}) {
     try {
-      const url = new URL(String(value || ""));
-      if (url.protocol !== "https:") return "";
+      const url = new URL(String(value || ""), shopeeOnly ? undefined : location.href);
+      if (url.protocol !== "https:" && !(!shopeeOnly && url.origin === location.origin)) return "";
       if (shopeeOnly && !LINK_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`))) return "";
       return url.href;
     } catch {
@@ -150,7 +153,9 @@
   /* --------------------------------------------------------------- summary */
   function renderSummary(data) {
     const generated = data.gerado_em ? new Date(data.gerado_em) : null;
-    el.updated.textContent = generated && !Number.isNaN(generated.getTime())
+    el.updated.textContent = DEMO
+      ? "Dados de exemplo (demonstração)"
+      : generated && !Number.isNaN(generated.getTime())
       ? `Atualizado em ${dateTime.format(generated)}`
       : "Aguardando a primeira coleta";
 
@@ -312,7 +317,7 @@
 
   /* ------------------------------------------------------------------ cards */
   const productUrl = (product) =>
-    safeUrl(product.affiliate_url) || safeUrl(product.url_limpa) || "https://shopee.com.br/";
+    DEMO ? "#demo" : safeUrl(product.affiliate_url) || safeUrl(product.url_limpa) || "https://shopee.com.br/";
 
   const shareText = (product) =>
     product.copy_divulgacao || `${product.titulo}\n${brl.format(product.preco_atual)}\n${productUrl(product)}`;
@@ -363,6 +368,7 @@
 
   /* Nota de oportunidade e comissão estimada: etiquetas no card, quadros na tela de detalhes. */
   function linkWarning(product) {
+    if (DEMO) return "";
     if (product.link_tipo === "sem_comissao") return "Link SEM comissão: configure a tag de afiliado ou a API.";
     if (product.link_tipo === "rastreio") return "Link de rastreio: a comissão depende da Shopee reconhecer a sua tag.";
     return "";
@@ -513,7 +519,7 @@
   }
 
   /* ------------------------------------------------------- tela do produto */
-  const HISTORY_DIR = "data/historico";
+  const HISTORY_DIR = DEMO ? "demo/historico" : "data/historico";
   const SLUG_PATTERN = /^[a-z0-9-]{1,60}$/;
   const historyCache = new Map();
   const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
@@ -879,7 +885,7 @@
     if (state.sort !== "oportunidade") params.set("ordem", state.sort);
     if (state.openProduct) params.set("produto", state.openProduct);
     if (state.onlyFavorites) params.set("fav", "1");
-    const query = params.toString();
+    const query = [DEMO ? "demo" : "", params.toString()].filter(Boolean).join("&");
     history.replaceState(null, "", query ? `?${query}` : location.pathname);
   }
 
@@ -1067,7 +1073,7 @@
   }
 
   /* ------------------------------------------------- favoritos e compartilhar */
-  const FAVORITES_KEY = "quartil:favoritos";
+  const FAVORITES_KEY = DEMO ? "quartil:favoritos-demo" : "quartil:favoritos";
   const MAX_FAVORITES = 500;
 
   function loadFavorites() {
@@ -1154,6 +1160,32 @@
     }
   }
 
+  /* ------------------------------------------------------- demonstração */
+  function setupDemo() {
+    if (!DEMO) return;
+    document.body.classList.add("is-demo");
+    document.title = `Demonstração · ${document.title}`;
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.append(robots);
+    const banner = document.getElementById("demo-banner");
+    if (banner) banner.hidden = false;
+    const exit = document.getElementById("demo-exit");
+    if (exit) exit.href = location.pathname;
+    /* Nenhum botão de link funciona na demonstração: comprar, copiar, compartilhar e alerta só avisam. */
+    const LINK_BUTTONS = ".card__open, .card__copy-link, .card__copy-text, .card__share, " +
+      "#pdp-open, #pdp-media, #pdp-copy-link, #pdp-copy-text, #pdp-share, #pdp-alert";
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target.closest(LINK_BUTTONS) : null;
+      if (!target) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showToast(DEMO_LINK_MESSAGE);
+    }, true);
+  }
+
+  setupDemo();
   setupInstall();
   load();
 })();

@@ -12,6 +12,7 @@
   <a href="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml"><img alt="Testes" src="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-8b5cf6"></a>
   <a href="https://frafaellopes.github.io/Quartil/"><img alt="Vitrine" src="https://img.shields.io/badge/vitrine-abrir-8b5cf6"></a>
+  <a href="https://frafaellopes.github.io/Quartil/?demo"><img alt="Demonstração" src="https://img.shields.io/badge/demonstra%C3%A7%C3%A3o-ver-8b5cf6"></a>
 </p>
 
 O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cada produto **só com os da mesma categoria**, de 🔥 *Muito Barato* a 🔴 *Muito Caro*. Depois gera links de afiliado e textos prontos para WhatsApp/Telegram, e publica tudo numa vitrine grátis no GitHub Pages.
@@ -29,6 +30,8 @@ O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cad
 ![Tela de detalhes com histórico de preço](docs/assets/screenshots/detalhes.png)
 
 <sub>As imagens usam produtos e fotos de exemplo. Na vitrine real, os produtos e as fotos vêm da Shopee.</sub>
+
+**Demonstração:** para ver a vitrine funcionando antes de ter a chave da API, abra [frafaellopes.github.io/Quartil/?demo](https://frafaellopes.github.io/Quartil/?demo). Os produtos, preços e comissões são fictícios e os botões não abrem nenhum link. No seu fork, é o endereço da sua vitrine com `?demo` no fim.
 
 ## Como funciona
 
@@ -87,6 +90,7 @@ python main.py --dry-run       # roda sem publicar e mostra o top 5
 python main.py                 # gera a vitrine em docs/
 python main.py --telegram-test # testa o bot do Telegram
 python -m pytest -q            # testes (pip install -r requirements-dev.txt)
+python tools/gerar_demo.py     # refaz os produtos fictícios do modo de demonstração
 ```
 
 Para ver a vitrine no seu computador, rode `python -m http.server 8000 --directory docs` e abra `http://localhost:8000`.
