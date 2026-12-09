@@ -235,9 +235,9 @@ class Settings:
 
 def load_settings(**overrides: object) -> Settings:
     """Monta as configurações a partir do ambiente. ``overrides`` vence o ambiente."""
-    mode = _env_str("COLLECTOR_MODE", "auto").lower()
+    mode = _env_str("COLLECTOR_MODE", "api").lower()
     if mode not in VALID_MODES:
-        mode = "auto"
+        mode = "api"
 
     min_delay = _env_float("SCRAPER_MIN_DELAY", 2.5, minimum=0.0)
     max_delay = _env_float("SCRAPER_MAX_DELAY", 6.0, minimum=0.0)

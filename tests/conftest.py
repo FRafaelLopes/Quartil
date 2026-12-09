@@ -10,8 +10,9 @@ from config import load_settings  # noqa: E402
 from models import Product, format_sold_text  # noqa: E402
 
 ISOLATED_ENV = {
-    "SHOPEE_APP_ID": "",
-    "SHOPEE_APP_SECRET": "",
+    # Chaves falsas: a coleta é sempre simulada nos testes (nenhuma chamada real à Shopee).
+    "SHOPEE_APP_ID": "000000",
+    "SHOPEE_APP_SECRET": "segredo-de-teste",
     "SHOPEE_AFFILIATE_TAG": "18312340000",
     "SHOPEE_SUB_ID": "quartil",
     "TELEGRAM_BOT_TOKEN": "",

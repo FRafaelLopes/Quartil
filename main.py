@@ -269,6 +269,12 @@ def main(argv: list[str] | None = None) -> int:
     started = time.monotonic()
     log.info("%s | modo=%s | %d categorias", PROJECT_NAME, settings.collector_mode, len(categories))
 
+    if settings.collector_mode == "api" and not settings.has_api_credentials:
+        log.error("O Quartil precisa da Shopee Affiliate Open API (gratuita, na sua conta do Shopee Afiliados).")
+        log.error("Configure as chaves com: configurar.bat (Windows) ou python configurar.py")
+        log.error("Ainda sem acesso? Solicite em %s → Open API e aguarde a aprovação.", "https://affiliate.shopee.com.br")
+        return 1
+
     previous = load_previous(settings.output_path)
     try:
         products, source, api_client = collect(settings, categories)

@@ -1,0 +1,3 @@
+# Somente para o modo experimental "scraper" (sem API). O uso normal não precisa disto.
+playwright>=1.44,<2
+playwright-stealth>=1.0.6

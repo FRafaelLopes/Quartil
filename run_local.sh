@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ======================================================================
 #  Quartil: execução local no Linux/macOS (IP residencial)
-#  Uso:  ./run_local.sh            -> modo scraper (padrão deste script)
-#        ./run_local.sh api        -> modo API
+#  Uso:  ./run_local.sh            -> API oficial (padrão, recomendado)
+#        ./run_local.sh scraper    -> modo experimental sem API
 #        ./run_local.sh auto       -> API com fallback para o scraper
 #  Log:  logs/run_local.log
 #  Cron: 23 8,13,20 * * * /caminho/para/quartil/run_local.sh
@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")"
 mkdir -p logs
 LOG="logs/run_local.log"
-MODE="${1:-scraper}"
+MODE="${1:-api}"
 export PYTHONUTF8=1
 
 exec > >(tee -a "$LOG") 2>&1
@@ -40,6 +40,11 @@ if [[ ! -x ".venv/bin/python" ]]; then
   "$PYTHON_BIN" -m venv .venv
   .venv/bin/python -m pip install --upgrade pip
   .venv/bin/python -m pip install -r requirements.txt
+fi
+
+if [[ "$MODE" != "api" ]] && ! .venv/bin/python -c "import playwright" 2>/dev/null; then
+  echo "[setup] Instalando o modo experimental scraper..."
+  .venv/bin/python -m pip install -r requirements-scraper.txt
   .venv/bin/python -m playwright install chromium
 fi
 

@@ -245,7 +245,7 @@ class ShopeeScraper:
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
             raise RuntimeError(
-                "Playwright não instalado. Rode: pip install -r requirements.txt && python -m playwright install chromium"
+                "Modo scraper (experimental) precisa do Playwright. Rode: pip install -r requirements-scraper.txt && python -m playwright install chromium"
             ) from exc
 
         self.settings.scraper_user_data_dir.mkdir(parents=True, exist_ok=True)

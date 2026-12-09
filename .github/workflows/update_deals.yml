@@ -70,7 +70,9 @@ jobs:
 
       - name: Instalar Chromium (somente modos scraper/auto)
         if: steps.check.outputs.ready == 'true' && env.COLLECTOR_MODE != 'api'
-        run: python -m playwright install --with-deps chromium
+        run: |
+          pip install -r requirements-scraper.txt
+          python -m playwright install --with-deps chromium
 
       - name: Rodar pipeline
         if: steps.check.outputs.ready == 'true'

@@ -142,3 +142,12 @@ def test_api_rejection_exits_cleanly_without_touching_site(settings, monkeypatch
     assert main.main(["--no-telegram"]) == 1
     assert not settings.output_path.exists()
     assert "Open API" in shopee_api.ShopeeAPIError("x", 10035).hint
+
+
+def test_api_mode_without_keys_explains_and_exits(settings, monkeypatch):
+    import main
+
+    monkeypatch.setenv("SHOPEE_APP_ID", "")
+    monkeypatch.setenv("SHOPEE_APP_SECRET", "")
+    monkeypatch.setattr(main, "collect", lambda *a: (_ for _ in ()).throw(AssertionError("não deveria coletar")))
+    assert main.main(["--no-telegram"]) == 1

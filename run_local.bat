@@ -14,7 +14,7 @@ if not exist logs mkdir logs
 set "LOG=logs\run_local.log"
 set "PYTHONUTF8=1"
 set "MODE=%~1"
-if "%MODE%"=="" set "MODE=scraper"
+if "%MODE%"=="" set "MODE=api"
 
 call :main >> "%LOG%" 2>&1
 set "RC=%ERRORLEVEL%"
@@ -39,8 +39,17 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\python.exe" -m pip install --upgrade pip
   ".venv\Scripts\python.exe" -m pip install -r requirements.txt
   if errorlevel 1 exit /b 3
-  ".venv\Scripts\python.exe" -m playwright install chromium
-  if errorlevel 1 exit /b 4
+)
+
+if not "%MODE%"=="api" (
+  ".venv\Scripts\python.exe" -c "import playwright" 2>nul
+  if errorlevel 1 (
+    echo [setup] Instalando o modo experimental scraper...
+    ".venv\Scripts\python.exe" -m pip install -r requirements-scraper.txt
+    if errorlevel 1 exit /b 3
+    ".venv\Scripts\python.exe" -m playwright install chromium
+    if errorlevel 1 exit /b 4
+  )
 )
 
 where git >nul 2>nul

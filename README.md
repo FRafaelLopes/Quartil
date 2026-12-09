@@ -15,7 +15,27 @@ O nome vem da estatística: quartis e percentis são a régua que separa o achad
                                                     GitHub Pages (docs/) ← commit automático
 ```
 
-**Custo: R$ 0,00.** O Quartil não usa servidor, proxy, banco de dados pago nem IA em tempo de execução.
+## ⚠️ Como funciona (leia primeiro)
+
+O Quartil funciona com a **Shopee Affiliate Open API**, a API oficial que a própria Shopee oferece **de graça** aos afiliados. Ela fica vinculada à **sua** conta do [Shopee Afiliados](https://affiliate.shopee.com.br): você entra com o seu AppID e o seu Secret.
+
+| Você tem a Open API liberada? | O que acontece |
+|---|---|
+| ✅ **Sim** | Tudo funciona: coleta automática 3x/dia, comissão real de cada produto, links oficiais garantidos, vitrine e Telegram. |
+| ⏳ **Ainda não** | O programa fica parado com um aviso explicando o que fazer. Solicite o acesso no painel e aguarde a aprovação, que é feita pela Shopee. |
+
+**Custo zero para quem cria e para quem usa:**
+- **API da Shopee:** gratuita para afiliados.
+- **Hospedagem da vitrine:** GitHub Pages, gratuito.
+- **Execução automática:** GitHub Actions. É gratuito e ilimitado em repositórios públicos.
+- **Bot do Telegram:** gratuito.
+- **Fora da lista:** nenhum servidor, proxy, banco de dados pago ou IA paga.
+
+**Configuração em 1 passo, quando você já tem as chaves:** dê dois cliques em `configurar.bat` (Windows) ou rode `python configurar.py`. O assistente:
+1. pede as chaves;
+2. **testa a API de verdade**;
+3. configura o Telegram, se você quiser;
+4. envia as chaves para os Secrets do GitHub, se você quiser.
 
 ---
 
@@ -30,10 +50,11 @@ quartil/
 │   ├── categoria/                       # páginas SEO geradas
 │   ├── .nojekyll
 │   └── data/produtos.json               # saída do pipeline
+├── configurar.py / configurar.bat       # assistente: chaves → teste real da API → GitHub
 ├── config.py        # categorias, faixas e parâmetros
 ├── models.py        # modelo Product e normalização
 ├── shopee_api.py    # Modo 1: Shopee Affiliate Open API (GraphQL)
-├── scraper.py       # Modo 2: Playwright + stealth (fallback)
+├── scraper.py       # modo EXPERIMENTAL sem API (Playwright)
 ├── classifier.py    # percentis por categoria
 ├── history.py       # histórico de preços (queda real x desconto inflado)
 ├── scoring.py       # nota de oportunidade 0–100
@@ -43,24 +64,33 @@ quartil/
 ├── main.py          # orquestrador
 ├── tests/           # testes automatizados (pytest)
 ├── run_local.bat / run_local.sh         # execução local com commit + push
-├── requirements.txt  requirements-dev.txt  .env.example  .gitignore  .gitattributes
+├── requirements.txt          # dependências do uso normal (leves)
+├── requirements-scraper.txt  # só para o modo experimental
+├── requirements-dev.txt  .env.example  .gitignore  .gitattributes
 ```
 
 ---
 
-## 1. Início rápido (local)
+## 1. Início rápido
 
+Pré-requisitos, todos gratuitos: [Python 3.11+](https://www.python.org/downloads/) (no Windows, marque *Add python.exe to PATH*), [Git](https://git-scm.com/downloads) e a Open API liberada na sua conta do Shopee Afiliados (seção 2).
+
+**Windows:**
+1. Faça um **fork** deste repositório (botão *Fork* no GitHub) e clone o seu fork.
+2. Dê dois cliques em **`configurar.bat`** e responda às perguntas.
+3. Pronto. Para testar sem publicar nada: `.venv\Scripts\python main.py --dry-run`
+
+**Linux/macOS:**
 ```bash
-git clone https://github.com/SEU-USUARIO/quartil.git
-cd quartil
-python -m venv .venv
-# Windows: .venv\Scripts\activate    |   Linux/macOS: source .venv/bin/activate
+git clone https://github.com/SEU-USUARIO/quartil.git && cd quartil
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # Windows: copy .env.example .env
-# edite o .env com suas chaves
-python main.py --dry-run    # testa sem gravar
-python main.py              # grava docs/data/produtos.json
+python configurar.py        # chaves → teste real da API → (opcional) Telegram e GitHub
+python main.py --dry-run    # mostra as 5 melhores ofertas sem gravar nada
+python main.py              # gera a vitrine em docs/
 ```
+
+Para conferir só as chaves a qualquer momento: `python configurar.py --check`.
 
 Para ver a vitrine localmente:
 
@@ -76,10 +106,10 @@ Opções úteis do `main.py`:
 | Comando | O que faz |
 |---|---|
 | `python main.py --mode api` | força a API oficial |
-| `python main.py --mode scraper` | força o scraper |
+| `python main.py --mode scraper` | modo experimental sem API |
 | `python main.py --categories pet,beleza` | coleta só essas categorias |
 | `python main.py --list-categories` | lista categorias e palavras-chave |
-| `python main.py --login` | abre o navegador para salvar seu login da Shopee (modo scraper) |
+| `python main.py --login` | modo experimental: salva seu login da Shopee |
 | `python main.py --headful` | scraper com janela visível, para depurar |
 | `python main.py --dry-run` | executa tudo sem gravar arquivos e lista o top 5 por nota |
 | `python main.py --telegram-test` | envia uma mensagem de teste ao seu canal do Telegram |
@@ -95,7 +125,7 @@ Opções úteis do `main.py`:
 4. Depois da liberação, o painel mostra seu **AppID** e seu **Secret**. Copie os dois. O Secret funciona como senha: nunca publique.
 5. Anote também o seu **ID de afiliado** (o número do seu perfil no painel). Ele vai no `SHOPEE_AFFILIATE_TAG` e serve de reserva quando não for possível gerar short-link.
 
-No `.env`:
+Depois rode `configurar.bat` / `python configurar.py`: ele grava tudo no `.env` e testa. Se preferir editar à mão, o `.env` fica assim:
 
 ```ini
 COLLECTOR_MODE=api
@@ -164,7 +194,9 @@ Em 1 ou 2 minutos a vitrine estará em `https://SEU-USUARIO.github.io/quartil/`.
 
 ---
 
-## 4. Modo scraper (sem credenciais da API)
+## 4. Modo experimental sem API (scraper)
+
+> **Não é o jeito recomendado de usar o Quartil.** Ele existe para testes enquanto a sua Open API não é aprovada. Para o dia a dia, use a API (seções 1–3).
 
 A Shopee bloqueia IPs de datacenter, então o modo scraper só faz sentido no **seu computador, com seu IP residencial**. No GitHub Actions ele quase sempre é bloqueado.
 
@@ -172,7 +204,7 @@ A Shopee bloqueia IPs de datacenter, então o modo scraper só faz sentido no **
 
 ### 4.1 Preparar
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-scraper.txt
 python -m playwright install chromium
 python main.py --login     # faça login na janela que abrir e pressione ENTER no terminal
 python main.py --mode scraper --categories pet --headful   # teste com janela visível
