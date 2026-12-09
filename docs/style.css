@@ -759,8 +759,8 @@ body:has(.pdp[open]) { overflow: hidden; }
 .btn:focus-visible, .chip:focus-visible, .link-button:focus-visible, .catnav__item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .catnav__item:focus-visible { outline-offset: -2px; }
 
-/* Botões crescem um pouco ao passar o mouse (só em telas com mouse). */
-@media (hover: hover) {
+/* Botões crescem um pouco ao passar o mouse (em qualquer aparelho que tenha mouse). */
+@media (any-hover: hover) {
   .btn:hover, .install:hover, .fav:hover, .pdp__close:hover { transform: scale(1.05); }
   .btn:active, .install:active, .fav:active, .pdp__close:active { transform: scale(.98); }
 }
@@ -882,7 +882,5 @@ body:has(.pdp[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .btn:hover, .install:hover, .fav:hover, .pdp__close:hover,
-  .btn:active, .install:active, .fav:active, .pdp__close:active { transform: none; }
 }
 .nowrap { white-space: nowrap; }
