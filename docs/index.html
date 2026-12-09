@@ -11,6 +11,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/logo-mark.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Quartil">
   <meta property="og:image" content="assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
@@ -39,7 +42,13 @@
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
       </form>
-      <a class="topbar__link" href="categoria/">Categorias</a>
+      <div class="topbar__actions">
+        <button type="button" class="install" id="install" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Instalar app</span>
+        </button>
+        <a class="topbar__link" href="categoria/">Categorias</a>
+      </div>
     </div>
     <nav class="catnav" aria-label="Categorias">
       <div class="wrap catnav__list" id="catnav"></div>
@@ -49,7 +58,7 @@
   <main class="wrap">
     <div class="update" id="update" role="status" hidden>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="update__text"><strong>Nova versão do Quartil disponível.</strong> <span id="update-text"></span></p>
+      <p class="update__text"><strong>Para o dono deste site: nova versão do Quartil disponível.</strong> <span id="update-text"></span></p>
       <div class="update__actions">
         <a class="link-button" id="update-notes" target="_blank" rel="noopener">Ver novidades</a>
         <a class="btn btn--primary" id="update-link" target="_blank" rel="noopener">Atualizar</a>
@@ -95,13 +104,13 @@
           <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
         </div>
         <div class="filters__group">
-          <h2 class="filters__title">Para divulgadores</h2>
+          <h2 class="filters__title">Divulgação</h2>
           <label class="toggle">
             <input type="checkbox" id="promoter">
             <span class="toggle__track" aria-hidden="true"></span>
-            <span>Modo divulgador</span>
+            <span>Mostrar nota e comissão</span>
           </label>
-          <p class="filters__hint">Mostra a nota de oportunidade e a comissão estimada de cada produto.</p>
+          <p class="filters__hint">Nota de oportunidade (0 a 100) e comissão estimada em cada produto.</p>
         </div>
         <button type="button" class="link-button" id="reset">Limpar filtros</button>
         <select id="category" hidden aria-hidden="true" tabindex="-1">
@@ -180,7 +189,7 @@
             <span class="card__highlight" id="pdp-highlight" hidden></span>
           </div>
         </div>
-        <p class="card__promoter" id="pdp-promoter" hidden></p>
+        <div class="pdp__metrics" id="pdp-promoter" hidden></div>
         <div class="pdp__actions">
           <a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
           <button type="button" class="btn btn--ghost" id="pdp-copy-link">Copiar link</button>

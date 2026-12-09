@@ -20,9 +20,9 @@ O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cad
 
 ![Vitrine do Quartil](docs/assets/screenshots/vitrine.png)
 
-| Modo divulgador (tema escuro) | Celular |
+| Tema escuro | Celular |
 |---|---|
-| ![Modo divulgador com nota e comissão](docs/assets/screenshots/modo-divulgador-escuro.png) | <img src="docs/assets/screenshots/celular.png" alt="Vitrine no celular" width="260"> |
+| ![Vitrine no tema escuro](docs/assets/screenshots/tema-escuro.png) | <img src="docs/assets/screenshots/celular.png" alt="Vitrine no celular" width="260"> |
 
 **Detalhes do produto:** ao clicar num produto, abre uma janela com o gráfico do preço nos últimos dias e a posição dele na categoria.
 
@@ -58,6 +58,8 @@ Pré-requisitos gratuitos: [Python 3.11+](https://www.python.org/downloads/) e [
 
 Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualizada sozinha.
 
+**Atalho na área de trabalho:** abra a vitrine no Chrome ou no Edge e clique em **Instalar app**, no topo da página. O Quartil ganha um ícone e abre numa janela própria, como um programa. No celular Android funciona igual; no iPhone, use Compartilhar → *Adicionar à Tela de Início*.
+
 > Se não usou o assistente para enviar as chaves, cadastre-as em **Settings → Secrets and variables → Actions**: `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET`, `SHOPEE_AFFILIATE_TAG` e, se quiser o Telegram, `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
 
 ## O que ele faz
@@ -69,7 +71,8 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualiza
 | **Histórico de preços** | Detecta "menor preço em N dias", que é mais confiável que o "de/por" da loja. |
 | **Preço honesto** | Produto com variações aparece como "a partir de", nunca com um "de/por" enganoso. |
 | **Detalhes do produto** | Gráfico do preço nos últimos dias, régua da categoria e link para compartilhar o produto. |
-| **Modo divulgador** | Na vitrine, mostra a nota e a comissão de cada oferta. |
+| **Nota e comissão** | Cada oferta mostra a nota de oportunidade e a comissão estimada em R$ (dá para esconder na lateral). |
+| **App instalável** | Botão *Instalar app* cria um atalho que abre a vitrine numa janela própria, inclusive sem internet. |
 | **Bot do Telegram** | Posta as melhores ofertas sem repetir, e nunca posta link sem comissão. |
 | **SEO** | Gera páginas por categoria e o `sitemap.xml`. |
 
@@ -95,7 +98,7 @@ As categorias e palavras-chave ficam em `config.py`. Todos os ajustes estão com
 
 ## Atualizar para a versão mais recente
 
-Com o **modo divulgador** ligado, a vitrine avisa quando sai uma versão nova do Quartil. O aviso só aparece quando existe uma.
+A vitrine avisa quando sai uma versão nova do Quartil. O aviso só aparece quando existe uma (e some se você desligar *Mostrar nota e comissão*).
 
 1. Clique em **Atualizar** no aviso. Ele abre a automação *Atualizar Quartil* no seu repositório.
 2. Clique em **Run workflow**.

@@ -354,13 +354,56 @@
     return "";
   }
 
-  function promoterText(product) {
-    const parts = [`Nota ${product.score_oportunidade.toFixed(0)}/100`];
-    if (product.comissao_estimada != null) parts.push(`comissão ~${brl.format(product.comissao_estimada)}`);
-    else parts.push("comissão: sem dado");
-    if (product.link_tipo === "sem_comissao") parts.push("link SEM comissão: configure a tag/API");
-    else if (product.link_tipo === "rastreio") parts.push("link de rastreio (melhor esforço)");
-    return parts.join(" · ");
+  /* Nota de oportunidade e comissão estimada: etiquetas no card, quadros na tela de detalhes. */
+  function linkWarning(product) {
+    if (product.link_tipo === "sem_comissao") return "Link SEM comissão: configure a tag de afiliado ou a API.";
+    if (product.link_tipo === "rastreio") return "Link de rastreio: a comissão depende da Shopee reconhecer a sua tag.";
+    return "";
+  }
+
+  function fillPromoter(container, product, detailed) {
+    container.replaceChildren();
+    const score = Math.round(product.score_oportunidade);
+    const pct = Number(product.comissao_percentual);
+    const money = product.comissao_estimada != null ? `~${brl.format(product.comissao_estimada)}` : "sem dado";
+    const metric = (label, value, extra) => {
+      const box = document.createElement("span");
+      box.className = "metric";
+      const name = document.createElement("span");
+      name.className = "metric__label";
+      name.textContent = label;
+      const strong = document.createElement("strong");
+      strong.className = "metric__value";
+      strong.textContent = value;
+      box.append(name, strong);
+      if (extra) {
+        const small = document.createElement("span");
+        small.className = "metric__extra";
+        small.textContent = extra;
+        box.append(small);
+      }
+      return box;
+    };
+    if (detailed) {
+      const scoreBox = metric("Nota de oportunidade", `${score}/100`);
+      const meter = document.createElement("span");
+      meter.className = "metric__meter";
+      const fill = document.createElement("span");
+      fill.style.width = `${Math.max(0, Math.min(100, score))}%`;
+      meter.append(fill);
+      scoreBox.append(meter);
+      container.append(scoreBox, metric("Comissão estimada", money, pct > 0 ? `${String(pct).replace(".", ",")}% do preço` : ""));
+    } else {
+      container.append(metric("Nota", `${score}`), metric("Comissão", money));
+    }
+    /* No card só o aviso grave (sem comissão); na tela de detalhes, todos. */
+    const warning = detailed || product.link_tipo === "sem_comissao" ? linkWarning(product) : "";
+    if (warning) {
+      const note = document.createElement("span");
+      note.className = "metric__warning";
+      note.textContent = warning;
+      container.append(note);
+    }
   }
 
   function setBadge(badge, band) {
@@ -430,7 +473,7 @@
 
     const promoter = node.querySelector(".card__promoter");
     if (state.promoter) {
-      promoter.textContent = promoterText(product);
+      fillPromoter(promoter, product, false);
       promoter.hidden = false;
     }
 
@@ -514,7 +557,7 @@
     highlight.textContent = highlightText(product);
     highlight.hidden = !highlight.textContent;
     const promoter = $p("pdp-promoter");
-    promoter.textContent = state.promoter ? promoterText(product) : "";
+    if (state.promoter) fillPromoter(promoter, product, true);
     promoter.hidden = !state.promoter;
 
     $p("pdp-open").href = url;
@@ -775,7 +818,8 @@
     state.category = [...el.category.options].some((o) => o.value === category) ? category : "";
     const validBands = new Set(state.bands.map((b) => b.id));
     state.activeBands = new Set((params.get("faixa") || "").split(",").filter((id) => validBands.has(id)));
-    state.promoter = readPreference("quartil:promoter") === "1";
+    /* Nota e comissão aparecem por padrão; só some se a pessoa desligar. */
+    state.promoter = readPreference("quartil:promoter") !== "0";
     el.promoter.checked = state.promoter;
     syncPromoterOptions();
     const sort = params.get("ordem") || "oportunidade";
@@ -974,5 +1018,33 @@
     el.update.hidden = !state.promoter;
   }
 
+  /* ------------------------------------------------------ app instalável */
+  /* Chrome/Edge (computador e Android): o botão aparece só quando dá para instalar. */
+  function setupInstall() {
+    const button = document.getElementById("install");
+    if (!button) return;
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferred = event;
+      button.hidden = false;
+    });
+    button.addEventListener("click", async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(() => null);
+      deferred = null;
+      button.hidden = true;
+      if (choice && choice.outcome === "accepted") showToast("Quartil instalado! Procure o ícone na área de trabalho ou no menu.");
+    });
+    window.addEventListener("appinstalled", () => {
+      button.hidden = true;
+    });
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(() => { /* sem service worker o site funciona igual */ });
+    }
+  }
+
+  setupInstall();
   load();
 })();
