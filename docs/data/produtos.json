@@ -1,0 +1,20 @@
+{
+ "projeto": "Quartil",
+ "tagline": "Ofertas medidas, comissões no automático.",
+ "versao_schema": 1,
+ "gerado_em": null,
+ "gerado_em_local": null,
+ "fonte": null,
+ "total_produtos": 0,
+ "categorias_reaproveitadas": [],
+ "faixas": [
+  {"id": "muito-barato", "label": "Muito Barato", "emoji": "🔥", "cor": "#0f9d58"},
+  {"id": "barato", "label": "Barato", "emoji": "💚", "cor": "#5bb318"},
+  {"id": "mediano", "label": "Mediano", "emoji": "🟡", "cor": "#e0a100"},
+  {"id": "caro", "label": "Caro", "emoji": "🟠", "cor": "#f0700a"},
+  {"id": "muito-caro", "label": "Muito Caro", "emoji": "🔴", "cor": "#d93025"}
+ ],
+ "percentis": [15.0, 35.0, 65.0, 85.0],
+ "categorias": [],
+ "produtos": []
+}

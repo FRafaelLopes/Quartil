@@ -1,0 +1,203 @@
+"""Gera páginas estáticas por categoria (SEO), sitemap.xml e robots.txt em docs/.
+
+A vitrine principal é montada por JavaScript, e buscadores indexam mal conteúdo
+dinâmico. Estas páginas trazem as melhores ofertas de cada categoria em HTML
+puro, com título e descrição próprios, e linkam de volta para a vitrine filtrada.
+
+Saída:
+    docs/categoria/index.html            lista de categorias
+    docs/categoria/<slug>/index.html     top ofertas da categoria
+    docs/sitemap.xml + docs/robots.txt   (somente se SITE_URL estiver definido)
+"""
+from __future__ import annotations
+
+import html
+import json
+import logging
+import shutil
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Iterable
+
+from affiliate import format_brl
+from config import PRICE_BANDS, PROJECT_NAME, PROJECT_TAGLINE, Settings
+from models import Product
+
+log = logging.getLogger("quartil.site")
+
+TOP_PER_CATEGORY = 40
+BAND_BY_ID = {band.id: band for band in PRICE_BANDS}
+esc = html.escape
+
+PAGE_TEMPLATE = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  {canonical}
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta name="theme-color" content="#0b0b12">
+  <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
+  <link rel="stylesheet" href="{root}style.css">
+  {jsonld}
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="{root}">
+        <img class="brand__mark" src="{root}assets/logo-mark.svg" alt="" width="40" height="40">
+        <span class="brand__text"><strong class="wordmark">QUARTIL</strong><small>{tagline}</small></span>
+      </a>
+      <p class="topbar__updated">Atualizado em {updated}</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs"><a href="{root}">Vitrine</a> › <a href="{root}categoria/">Categorias</a>{crumb}</nav>
+    <h1 class="page-title">{heading}</h1>
+    <p class="page-lead">{lead}</p>
+    {body}
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <p>Cada produto é comparado só com os mais vendidos da mesma categoria. Alguns links são de afiliado: posso receber comissão, sem custo extra para você. Confira o preço na Shopee antes de comprar.</p>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def _format_updated(iso: str | None) -> str:
+    if not iso:
+        return "-"
+    try:
+        return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+    except ValueError:
+        return "-"
+
+
+def _card(product: Product) -> str:
+    band = BAND_BY_ID.get(product.faixa_id, PRICE_BANDS[2])
+    url = esc(product.affiliate_url or product.url_limpa, quote=True)
+    original = ""
+    if product.preco_variavel:
+        original = '<span class="card__from">a partir de</span>'
+    elif product.preco_original and product.preco_original > product.preco_atual:
+        original = f'<s class="card__original">{esc(format_brl(product.preco_original))}</s>'
+    discount = ""
+    if product.percentual_desconto and not product.preco_variavel:
+        discount = f'<span class="card__discount">-{product.percentual_desconto}%</span>'
+    image = ""
+    if product.imagem_url:
+        image = (f'<img src="{esc(product.imagem_url, quote=True)}" alt="{esc(product.titulo, quote=True)}" '
+                 f'loading="lazy" decoding="async" referrerpolicy="no-referrer">')
+    social = " · ".join(filter(None, [
+        f"⭐ {product.avaliacao:.1f}".replace(".", ",") if product.avaliacao else "",
+        f"🛒 {product.vendas_texto}" if product.vendas_texto else "",
+    ]))
+    highlight = ""
+    if product.menor_preco_historico:
+        highlight = f'<p class="card__highlight">📉 Menor preço em {product.dias_monitorado} dias</p>'
+    elif product.variacao_historica_pct is not None and product.variacao_historica_pct <= -10:
+        highlight = f'<p class="card__highlight">📉 {abs(product.variacao_historica_pct):.0f}% abaixo do habitual</p>'
+    return f"""
+    <article class="card">
+      <a class="card__media" href="{url}" target="_blank" rel="noopener sponsored">{image}{discount}</a>
+      <div class="card__body">
+        <div class="card__meta"><span class="badge band--{band.id}">{band.emoji} {esc(band.label)}</span></div>
+        <h2 class="card__title">{esc(product.titulo)}</h2>
+        <div class="card__prices">{original if product.preco_variavel else ""}<span class="card__price">{esc(format_brl(product.preco_atual))}</span>{"" if product.preco_variavel else original}</div>
+        {highlight}
+        <p class="card__social">{esc(social)}</p>
+        <div class="card__actions"><a class="btn btn--primary card__open" href="{url}" target="_blank" rel="noopener sponsored">Ver oferta</a></div>
+      </div>
+    </article>"""
+
+
+def _jsonld(products: list[Product], name: str) -> str:
+    items = [{
+        "@type": "ListItem",
+        "position": index,
+        "item": {
+            "@type": "Product",
+            "name": p.titulo,
+            "image": p.imagem_url or None,
+            "offers": {"@type": "Offer", "price": f"{p.preco_atual:.2f}", "priceCurrency": "BRL", "url": p.url_limpa},
+        },
+    } for index, p in enumerate(products[:20], start=1)]
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name, "itemListElement": items}
+    text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload: dict[str, Any], settings: Settings) -> None:
+    docs = settings.output_path.parent.parent if settings.output_path.parent.name == "data" else settings.output_path.parent
+    base = docs / "categoria"
+    if base.exists():
+        shutil.rmtree(base)
+    base.mkdir(parents=True)
+
+    updated = _format_updated(payload.get("gerado_em_local") or payload.get("gerado_em"))
+    site = settings.site_url
+    by_category: dict[str, list[Product]] = {}
+    for product in products:
+        by_category.setdefault(product.categoria, []).append(product)
+
+    index_rows = []
+    urls = [f"{site}/", f"{site}/categoria/"] if site else []
+    for stat in stats:
+        slug = stat["slug"]
+        items = sorted(by_category.get(slug, []), key=lambda p: p.score_oportunidade, reverse=True)[:TOP_PER_CATEGORY]
+        if not items:
+            continue
+        name = stat["nome"]
+        cheap = sum(1 for p in items if p.faixa_id in ("muito-barato", "barato"))
+        title = f"Ofertas de {name} na Shopee: mais vendidos com preço medido | {PROJECT_NAME}"
+        description = (f"{stat['total_itens']} mais vendidos de {name} na Shopee comparados entre si. "
+                       f"Preço mediano {format_brl(stat['preco_mediana'])}; {cheap} ofertas abaixo do padrão da categoria.")
+        lead = (f"Os {len(items)} melhores achados entre {stat['total_itens']} mais vendidos de {esc(name)}. "
+                f"Mediana da categoria: <strong>{esc(format_brl(stat['preco_mediana']))}</strong> "
+                f"(de {esc(format_brl(stat['preco_min']))} a {esc(format_brl(stat['preco_max']))}). "
+                f'<a href="../../?cat={esc(slug, quote=True)}">Filtrar na vitrine completa →</a>')
+        page = PAGE_TEMPLATE.format(
+            title=esc(title), description=esc(description, quote=True),
+            canonical=f'<link rel="canonical" href="{esc(site)}/categoria/{slug}/">' if site else "",
+            jsonld=_jsonld(items, name), root="../../", project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
+            updated=updated, crumb=f" › {esc(name)}", heading=f"Ofertas de {esc(name)}", lead=lead,
+            body='<section class="grid">' + "".join(_card(p) for p in items) + "</section>",
+        )
+        target = base / slug
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "index.html").write_text(page, encoding="utf-8")
+        index_rows.append(
+            f'<li><a href="{slug}/"><strong>{esc(name)}</strong></a> · {stat["total_itens"]} produtos · '
+            f'mediana {esc(format_brl(stat["preco_mediana"]))}</li>'
+        )
+        if site:
+            urls.append(f"{site}/categoria/{slug}/")
+
+    index_page = PAGE_TEMPLATE.format(
+        title=esc(f"Categorias | {PROJECT_NAME}"),
+        description=esc("Mais vendidos da Shopee por categoria, com preço comparado dentro de cada categoria.", quote=True),
+        canonical=f'<link rel="canonical" href="{esc(site)}/categoria/">' if site else "",
+        jsonld="", root="../", project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE), updated=updated,
+        crumb="", heading="Categorias", lead="Escolha uma categoria para ver os melhores achados entre os mais vendidos.",
+        body='<ul class="category-list">' + "".join(index_rows) + "</ul>",
+    )
+    (base / "index.html").write_text(index_page, encoding="utf-8")
+
+    robots = docs / "robots.txt"
+    sitemap = docs / "sitemap.xml"
+    if site:
+        lastmod = (payload.get("gerado_em") or "")[:10]
+        entries = "".join(f"  <url><loc>{esc(u)}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls)
+        sitemap.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n",
+            encoding="utf-8",
+        )
+        robots.write_text(f"User-agent: *\nAllow: /\nSitemap: {site}/sitemap.xml\n", encoding="utf-8")
+    log.info("[Site] %d páginas de categoria geradas%s.", len(index_rows), " + sitemap" if site else "")

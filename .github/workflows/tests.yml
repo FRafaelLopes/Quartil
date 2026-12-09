@@ -1,0 +1,30 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/data/**"
+      - "docs/categoria/**"
+      - "data/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+      - name: Rodar testes
+        run: python -m pytest -q
+      - name: Checar sintaxe do frontend
+        run: node --check docs/app.js

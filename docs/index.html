@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quartil · Os mais vendidos da Shopee, medidos pelo preço</title>
+  <meta name="description" content="Os mais vendidos da Shopee Brasil, classificados de Muito Barato a Muito Caro em comparação com a própria categoria. Atualizado automaticamente.">
+  <meta name="theme-color" content="#0b0b12">
+  <meta property="og:title" content="Quartil · Ofertas medidas">
+  <meta property="og:description" content="Os mais vendidos da Shopee, comparados apenas com produtos da mesma categoria.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="./" aria-label="Quartil: página inicial">
+        <img class="brand__mark" src="assets/logo-mark.svg" alt="" width="40" height="40">
+        <span class="brand__text">
+          <strong class="wordmark">QUARTIL</strong>
+          <small>Ofertas medidas, comissões no automático</small>
+        </span>
+      </a>
+      <p class="topbar__updated" id="updated">Carregando ofertas…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="summary" aria-label="Resumo">
+      <div class="stat">
+        <span class="stat__label">Ofertas monitoradas</span>
+        <strong class="stat__value" id="stat-total">–</strong>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Categorias</span>
+        <strong class="stat__value" id="stat-categories">–</strong>
+      </div>
+      <div class="stat">
+        <span class="stat__label">🔥 Muito Barato agora</span>
+        <strong class="stat__value" id="stat-hot">–</strong>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Maior desconto</span>
+        <strong class="stat__value" id="stat-discount">–</strong>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="Filtros">
+      <div class="filters__row">
+        <label class="field field--grow">
+          <span class="field__label">Buscar</span>
+          <input type="search" id="search" placeholder="Produto, loja ou palavra-chave…" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label">Categoria</span>
+          <select id="category">
+            <option value="">Todas as categorias</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Ordenar por</span>
+          <select id="sort">
+            <option value="oportunidade">Melhor oportunidade</option>
+            <option value="relevancia">Relevância / Vendas</option>
+            <option value="preco-asc">Mais baratos</option>
+            <option value="desconto">Maior desconto (%)</option>
+            <option value="queda">Maior queda vs. histórico</option>
+            <option value="percentil">Melhor posição na categoria</option>
+            <option value="comissao" data-promoter hidden>Maior comissão (R$)</option>
+          </select>
+        </label>
+      </div>
+      <div class="filters__row filters__row--bands">
+        <span class="field__label">Faixa de preço</span>
+        <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
+        <label class="toggle" title="Mostra a nota de oportunidade e a comissão estimada de cada oferta">
+          <input type="checkbox" id="promoter">
+          <span>Modo divulgador</span>
+        </label>
+        <button type="button" class="link-button" id="reset">Limpar filtros</button>
+      </div>
+    </section>
+
+    <section class="insight" id="insight" hidden aria-live="polite"></section>
+
+    <p class="results-info" id="results-info" aria-live="polite"></p>
+
+    <section class="grid" id="grid" aria-label="Ofertas"></section>
+
+    <div class="empty" id="empty" hidden>
+      <p class="empty__title">Nenhuma oferta com esses filtros.</p>
+      <p>Tente outra categoria ou libere mais faixas de preço.</p>
+    </div>
+
+    <div class="more">
+      <button type="button" class="btn btn--ghost" id="load-more" hidden>Mostrar mais ofertas</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>Como a régua funciona:</strong> cada produto é comparado só com os mais vendidos da mesma categoria. Abaixo do percentil 15 é <em>Muito Barato</em>, acima do 85 é <em>Muito Caro</em>. Um cabo USB nunca é comparado com um celular.</p>
+      <p><a href="categoria/">Ver ofertas por categoria</a></p>
+      <p>Alguns links desta página são links de afiliado: posso receber comissão pelas compras, sem custo extra para você. Preços e estoque mudam rápido; confira na Shopee antes de comprar.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="card-template">
+    <article class="card">
+      <a class="card__media" target="_blank" rel="noopener sponsored">
+        <img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="card__discount" hidden></span>
+      </a>
+      <div class="card__body">
+        <div class="card__meta">
+          <span class="badge"></span>
+          <span class="card__category"></span>
+        </div>
+        <h3 class="card__title"></h3>
+        <div class="card__prices">
+          <span class="card__price"></span>
+          <s class="card__original"></s>
+        </div>
+        <p class="card__highlight" hidden></p>
+        <p class="card__social"></p>
+        <p class="card__position"></p>
+        <p class="card__promoter" hidden></p>
+        <div class="card__actions">
+          <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver oferta</a>
+          <button type="button" class="btn btn--ghost card__copy-link">Copiar link</button>
+          <button type="button" class="btn btn--ghost card__copy-text" title="Texto pronto para colar no WhatsApp ou Telegram">Copiar texto 💬</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
