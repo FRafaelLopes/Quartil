@@ -169,7 +169,7 @@ a { color: inherit; }
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
-  transition: background .15s, border-color .15s;
+  transition: background .15s, border-color .15s, transform .15s ease;
 }
 .install:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .45); }
 .install:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -574,7 +574,7 @@ body:has(.pdp[open]) { overflow: hidden; }
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background .15s, color .15s, border-color .15s;
+  transition: background .15s, color .15s, border-color .15s, transform .15s ease;
 }
 .pdp__close svg { width: 18px; height: 18px; }
 .pdp__close:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
@@ -693,7 +693,7 @@ body:has(.pdp[open]) { overflow: hidden; }
   cursor: pointer;
   color: #4a4852;
   background: rgba(255, 255, 255, .92);
-  transition: color .15s, background .15s;
+  transition: color .15s, background .15s, transform .15s ease;
 }
 .fav svg { width: 17px; height: 17px; }
 .fav svg path { fill: transparent; }
@@ -748,7 +748,7 @@ body:has(.pdp[open]) { overflow: hidden; }
   border-radius: 6px;
   padding: 8px 10px;
   border: 1px solid transparent;
-  transition: background .15s, border-color .15s, color .15s;
+  transition: background .15s, border-color .15s, color .15s, transform .15s ease;
 }
 .btn--primary { background: var(--action); color: #fff; }
 .btn--primary:hover { background: var(--action-hover); }
@@ -758,6 +758,12 @@ body:has(.pdp[open]) { overflow: hidden; }
 .btn--ghost:active { background: var(--border); }
 .btn:focus-visible, .chip:focus-visible, .link-button:focus-visible, .catnav__item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .catnav__item:focus-visible { outline-offset: -2px; }
+
+/* Botões crescem um pouco ao passar o mouse (só em telas com mouse). */
+@media (hover: hover) {
+  .btn:hover, .install:hover, .fav:hover, .pdp__close:hover { transform: scale(1.05); }
+  .btn:active, .install:active, .fav:active, .pdp__close:active { transform: scale(.98); }
+}
 
 .more { display: flex; justify-content: center; margin: 28px 0 8px; }
 .more .btn { padding: 10px 28px; font-size: .88rem; }
@@ -876,5 +882,7 @@ body:has(.pdp[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .btn:hover, .install:hover, .fav:hover, .pdp__close:hover,
+  .btn:active, .install:active, .fav:active, .pdp__close:active { transform: none; }
 }
 .nowrap { white-space: nowrap; }
