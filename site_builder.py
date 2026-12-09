@@ -63,6 +63,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <footer class="footer">
     <div class="wrap">
       <p>Cada produto é comparado só com os mais vendidos da mesma categoria. Alguns links são de afiliado: posso receber comissão, sem custo extra para você. Confira o preço na Shopee antes de comprar.</p>
+      <p class="footer__legal">O Quartil é um projeto independente, sem vínculo oficial com a Shopee. Shopee é marca registrada de seus respectivos donos.</p>
     </div>
   </footer>
 </body>

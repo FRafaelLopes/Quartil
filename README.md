@@ -130,6 +130,8 @@ A atualização traz o código novo e mantém as suas ofertas, o histórico de p
 
 O Quartil usa **somente a API oficial do Shopee Afiliados**, com as suas próprias chaves. Ele não abre o site da Shopee com robôs, não faz login automático e não coleta páginas. Assim, a sua conta de afiliado fica dentro das regras do programa.
 
+O Quartil é um projeto independente, sem vínculo oficial com a Shopee. Shopee é marca registrada de seus respectivos donos.
+
 Os links são de afiliado: deixe isso claro para quem compra. Preços mudam rápido, e a copy já avisa isso.
 
 Licença [MIT](LICENSE).
