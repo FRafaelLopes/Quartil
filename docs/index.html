@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quartil · Os mais vendidos da Shopee, medidos pelo preço</title>
   <meta name="description" content="Os mais vendidos da Shopee Brasil, classificados de Muito Barato a Muito Caro em comparação com a própria categoria. Atualizado automaticamente.">
-  <meta name="theme-color" content="#0b0b12">
+  <meta name="theme-color" content="#1c1b21">
   <meta property="og:title" content="Quartil · Ofertas medidas">
   <meta property="og:description" content="Os mais vendidos da Shopee, comparados apenas com produtos da mesma categoria.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -16,6 +16,8 @@
   <meta name="apple-mobile-web-app-title" content="Quartil">
   <meta property="og:image" content="assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,12 +41,12 @@
         <label class="sr-only" for="search">Buscar produtos</label>
         <input type="search" id="search" placeholder="Buscar produto, loja ou marca" autocomplete="off">
         <button type="submit" class="searchbar__button" aria-label="Buscar">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
       </form>
       <div class="topbar__actions">
         <button type="button" class="install" id="install" hidden>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Instalar app</span>
         </button>
         <a class="topbar__link" href="categoria/">Categorias</a>
@@ -57,7 +59,7 @@
 
   <main class="wrap">
     <div class="update" id="update" role="status" hidden>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="update__text"><strong>Para o dono deste site: nova versão do Quartil disponível.</strong> <span id="update-text"></span></p>
       <div class="update__actions">
         <a class="link-button" id="update-notes" target="_blank" rel="noopener">Ver novidades</a>
@@ -80,7 +82,7 @@
 
     <section class="setup" id="setup" hidden aria-labelledby="setup-title">
       <div class="setup__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="30" height="30"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" width="30" height="30"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="setup__body">
         <h2 id="setup-title">Falta a chave da API para começar a busca</h2>
@@ -180,7 +182,7 @@
 
   <dialog class="pdp" id="pdp" aria-labelledby="pdp-title">
     <button type="button" class="pdp__close" id="pdp-close" aria-label="Fechar">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
     <div class="pdp__layout">
       <a class="pdp__media" id="pdp-media" target="_blank" rel="noopener sponsored">
@@ -201,8 +203,8 @@
         <div class="pdp__metrics" id="pdp-promoter" hidden></div>
         <div class="pdp__actions">
           <a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
-          <button type="button" class="btn btn--ghost pdp__fav" id="pdp-fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Salvar</span></button>
-          <button type="button" class="btn btn--ghost" id="pdp-share" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg><span>Compartilhar</span></button>
+          <button type="button" class="btn btn--ghost pdp__fav" id="pdp-fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Salvar</span></button>
+          <button type="button" class="btn btn--ghost" id="pdp-share" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="1.8"/></svg><span>Compartilhar</span></button>
           <button type="button" class="btn btn--ghost" id="pdp-copy-link">Copiar link</button>
           <button type="button" class="btn btn--ghost" id="pdp-copy-text">Copiar texto</button>
         </div>
@@ -234,7 +236,7 @@
 
   <template id="card-template">
     <article class="card">
-      <button type="button" class="fav" aria-pressed="false" aria-label="Salvar nos favoritos" title="Salvar nos favoritos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="fav" aria-pressed="false" aria-label="Salvar nos favoritos" title="Salvar nos favoritos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
       <a class="card__media" target="_blank" rel="noopener sponsored">
         <img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="card__discount" hidden></span>
@@ -254,7 +256,7 @@
         <div class="card__actions">
           <div class="card__buy">
             <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
-            <button type="button" class="btn btn--ghost btn--icon card__share" aria-label="Compartilhar" title="Compartilhar no WhatsApp, Telegram..." hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg></button>
+            <button type="button" class="btn btn--ghost btn--icon card__share" aria-label="Compartilhar" title="Compartilhar no WhatsApp, Telegram..." hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="1.8"/></svg></button>
           </div>
           <button type="button" class="btn btn--ghost card__copy-link">Copiar link</button>
           <button type="button" class="btn btn--ghost card__copy-text" title="Texto pronto para colar no WhatsApp ou Telegram">Copiar texto</button>

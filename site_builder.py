@@ -39,7 +39,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   {canonical}
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
-  <meta name="theme-color" content="#0b0b12">
+  <meta name="theme-color" content="#1c1b21">
   <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
   <link rel="stylesheet" href="{root}style.css">
   {jsonld}
@@ -176,7 +176,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         (target / "index.html").write_text(page, encoding="utf-8")
         index_rows.append(
             f'<li><a href="{slug}/"><strong>{esc(name)}</strong></a> · {stat["total_itens"]} produtos · '
-            f'mediana {esc(format_brl(stat["preco_mediana"]))}</li>'
+            f'<span class="nowrap">mediana {esc(format_brl(stat["preco_mediana"]))}</span></li>'
         )
         if site:
             urls.append(f"{site}/categoria/{slug}/")
