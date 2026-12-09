@@ -65,3 +65,24 @@ def test_stale_products_are_penalized(mk):
     fresh = mk(1, percentil_categoria=20.0)
     stale = mk(2, percentil_categoria=20.0, desatualizado=True)
     assert opportunity_score(stale) < opportunity_score(fresh)
+
+
+def test_history_export_for_site(settings, mk, tmp_path):
+    import json
+
+    start = date(2026, 12, 1)
+    for offset, price in enumerate([100.0, 90.0]):
+        history = PriceHistory(settings.history_path, today=start + timedelta(days=offset))
+        history.record([mk(1, preco=price), mk(2, preco=50.0, categoria="pet")])
+        history.save()
+
+    folder = tmp_path / "site_hist"
+    folder.mkdir()
+    (folder / "categoria-antiga.json").write_text("{}", encoding="utf-8")
+    exported = history.export_for_site([mk(1, preco=90.0), mk(2, categoria="pet"), mk(3)], folder)
+
+    assert exported == 2  # o produto 3 ainda não tem histórico
+    eletronicos = json.loads((folder / "eletronicos.json").read_text(encoding="utf-8"))
+    assert eletronicos == {"1": [["2026-12-01", 100.0], ["2026-12-02", 90.0]]}
+    assert json.loads((folder / "pet.json").read_text(encoding="utf-8"))["2"][0][1] == 50.0
+    assert not (folder / "categoria-antiga.json").exists()  # categorias que saíram são removidas

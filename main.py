@@ -341,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
     write_json_atomic(settings.output_path, payload)
     history.record(products)
     history.save()
+    exported = history.export_for_site(products, settings.output_path.parent / "historico")
+    log.info("[Histórico] gráfico de preço publicado para %d produtos.", exported)
     log.info("Gravado %s: %d produtos (%d novos) em %.0fs.", settings.output_path, len(products), fresh, elapsed)
     log.info("%s | menor preço histórico: %d", summary, drops)
     _log_top(products)

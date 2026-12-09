@@ -7,6 +7,13 @@
 
 <p align="center"><strong>Ofertas medidas, comissões no automático.</strong></p>
 
+<p align="center">
+  <a href="https://github.com/FRafaelLopes/Quartil/releases"><img alt="Versão" src="https://img.shields.io/github/v/release/FRafaelLopes/Quartil?include_prereleases&label=vers%C3%A3o&color=8b5cf6"></a>
+  <a href="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml"><img alt="Testes" src="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-8b5cf6"></a>
+  <a href="https://frafaellopes.github.io/Quartil/"><img alt="Vitrine" src="https://img.shields.io/badge/vitrine-abrir-8b5cf6"></a>
+</p>
+
 O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cada produto **só com os da mesma categoria**, de 🔥 *Muito Barato* a 🔴 *Muito Caro*. Depois gera links de afiliado e textos prontos para WhatsApp/Telegram, e publica tudo numa vitrine grátis no GitHub Pages.
 
 ## Interface
@@ -16,6 +23,10 @@ O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cad
 | Modo divulgador (tema escuro) | Celular |
 |---|---|
 | ![Modo divulgador com nota e comissão](docs/assets/screenshots/modo-divulgador-escuro.png) | <img src="docs/assets/screenshots/celular.png" alt="Vitrine no celular" width="260"> |
+
+**Detalhes do produto:** ao clicar num produto, abre uma janela com o gráfico do preço nos últimos dias e a posição dele na categoria.
+
+![Tela de detalhes com histórico de preço](docs/assets/screenshots/detalhes.png)
 
 <sub>As imagens usam produtos e fotos de exemplo. Na vitrine real, os produtos e as fotos vêm da Shopee.</sub>
 
@@ -57,6 +68,7 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualiza
 | **Nota de oportunidade** | De 0 a 100: combina preço, queda real, desconto, vendas e comissão estimada em R$. |
 | **Histórico de preços** | Detecta "menor preço em N dias", que é mais confiável que o "de/por" da loja. |
 | **Preço honesto** | Produto com variações aparece como "a partir de", nunca com um "de/por" enganoso. |
+| **Detalhes do produto** | Gráfico do preço nos últimos dias, régua da categoria e link para compartilhar o produto. |
 | **Modo divulgador** | Na vitrine, mostra a nota e a comissão de cada oferta. |
 | **Bot do Telegram** | Posta as melhores ofertas sem repetir, e nunca posta link sem comissão. |
 | **SEO** | Gera páginas por categoria e o `sitemap.xml`. |

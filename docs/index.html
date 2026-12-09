@@ -141,6 +141,57 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog class="pdp" id="pdp" aria-labelledby="pdp-title">
+    <button type="button" class="pdp__close" id="pdp-close" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pdp__layout">
+      <a class="pdp__media" id="pdp-media" target="_blank" rel="noopener sponsored">
+        <img id="pdp-img" alt="" referrerpolicy="no-referrer">
+        <span class="card__discount" id="pdp-discount" hidden></span>
+      </a>
+      <div class="pdp__info">
+        <p class="pdp__crumb" id="pdp-crumb"></p>
+        <h2 class="pdp__title" id="pdp-title"></h2>
+        <p class="card__social" id="pdp-social"></p>
+        <div class="pdp__pricebox">
+          <div class="card__prices" id="pdp-prices"></div>
+          <div class="pdp__tags">
+            <span class="badge" id="pdp-badge"></span>
+            <span class="card__highlight" id="pdp-highlight" hidden></span>
+          </div>
+        </div>
+        <p class="card__promoter" id="pdp-promoter" hidden></p>
+        <div class="pdp__actions">
+          <a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+          <button type="button" class="btn btn--ghost" id="pdp-copy-link">Copiar link</button>
+          <button type="button" class="btn btn--ghost" id="pdp-copy-text">Copiar texto</button>
+        </div>
+        <p class="pdp__note">Preço e estoque mudam rápido. Confira na Shopee antes de comprar.</p>
+      </div>
+    </div>
+
+    <section class="pdp__section">
+      <h3 class="pdp__heading">Posição na categoria</h3>
+      <div class="ruler" id="pdp-ruler" aria-hidden="true">
+        <div class="ruler__track" id="pdp-ruler-track"></div>
+        <span class="ruler__marker" id="pdp-ruler-marker"></span>
+        <div class="ruler__ends"><span>Mais barato</span><span>Mais caro</span></div>
+      </div>
+      <p class="pdp__text" id="pdp-ruler-text"></p>
+    </section>
+
+    <section class="pdp__section">
+      <h3 class="pdp__heading">Histórico de preço</h3>
+      <div class="chart" id="pdp-chart"></div>
+      <p class="pdp__text" id="pdp-chart-text"></p>
+      <details class="pdp__table" id="pdp-table-wrap" hidden>
+        <summary>Ver todos os preços registrados</summary>
+        <table><thead><tr><th scope="col">Dia</th><th scope="col">Menor preço do dia</th></tr></thead><tbody id="pdp-table"></tbody></table>
+      </details>
+    </section>
+  </dialog>
+
   <template id="card-template">
     <article class="card">
       <a class="card__media" target="_blank" rel="noopener sponsored">
@@ -149,7 +200,7 @@
         <span class="badge"></span>
       </a>
       <div class="card__body">
-        <h3 class="card__title"></h3>
+        <h3 class="card__title"><button type="button" class="card__details"></button></h3>
         <div class="card__prices">
           <span class="card__price"></span>
           <s class="card__original"></s>

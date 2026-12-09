@@ -26,6 +26,9 @@
     filtered: [],
     shown: PAGE_SIZE,
     update: null,
+    percentis: [],
+    openProduct: null,
+    pendingProduct: "",
   };
 
   const $ = (selector) => document.querySelector(selector);
@@ -55,6 +58,15 @@
     updateText: $("#update-text"),
     updateLink: $("#update-link"),
     updateNotes: $("#update-notes"),
+    pdp: $("#pdp"),
+    pdpClose: $("#pdp-close"),
+    pdpChart: $("#pdp-chart"),
+    pdpChartText: $("#pdp-chart-text"),
+    pdpTable: $("#pdp-table"),
+    pdpTableWrap: $("#pdp-table-wrap"),
+    pdpRulerTrack: $("#pdp-ruler-track"),
+    pdpRulerMarker: $("#pdp-ruler-marker"),
+    pdpRulerText: $("#pdp-ruler-text"),
     template: $("#card-template"),
   };
 
@@ -95,6 +107,7 @@
   function init(data) {
     state.bands = Array.isArray(data.faixas) && data.faixas.length ? data.faixas : DEFAULT_BANDS;
     state.categories = Array.isArray(data.categorias) ? data.categorias : [];
+    state.percentis = Array.isArray(data.percentis) ? data.percentis : [];
     state.products = (Array.isArray(data.produtos) ? data.produtos : [])
       .filter((p) => p && p.id && Number(p.preco_atual) > 0)
       .map((p) => ({
@@ -119,6 +132,8 @@
     bindEvents();
     applyFilters();
     checkForUpdate();
+    const shared = state.products.find((p) => String(p.id) === state.pendingProduct);
+    if (shared) openProduct(shared);
   }
 
   /* --------------------------------------------------------------- summary */
@@ -284,15 +299,93 @@
   }
 
   /* ------------------------------------------------------------------ cards */
+  const productUrl = (product) =>
+    safeUrl(product.affiliate_url) || safeUrl(product.url_limpa) || "https://shopee.com.br/";
+
+  const shareText = (product) =>
+    product.copy_divulgacao || `${product.titulo}\n${brl.format(product.preco_atual)}\n${productUrl(product)}`;
+
+  function fillPrices(container, product) {
+    container.replaceChildren();
+    if (product.preco_variavel) {
+      const from = document.createElement("span");
+      from.className = "card__from";
+      from.textContent = "a partir de";
+      container.append(from);
+    }
+    const price = document.createElement("span");
+    price.className = "card__price";
+    price.textContent = brl.format(product.preco_atual);
+    container.append(price);
+    if (!product.preco_variavel && product.preco_original && product.preco_original > product.preco_atual) {
+      const original = document.createElement("s");
+      original.className = "card__original";
+      original.textContent = brl.format(product.preco_original);
+      container.append(original);
+    }
+  }
+
+  function fillSocial(container, product) {
+    container.replaceChildren();
+    if (product.avaliacao) {
+      const stars = document.createElement("span");
+      stars.className = "card__stars";
+      stars.textContent = `★ ${Number(product.avaliacao).toFixed(1).replace(".", ",")}`;
+      container.append(stars);
+    }
+    if (product.vendas_texto) {
+      const sold = document.createElement("span");
+      sold.textContent = product.vendas_texto;
+      container.append(sold);
+    }
+    return container.childElementCount > 0;
+  }
+
+  function highlightText(product) {
+    if (product.menor_preco_historico) return `Menor preço em ${product.dias_monitorado} dias`;
+    if (product.variacao_historica_pct != null && product.variacao_historica_pct <= -10) {
+      return `${Math.abs(Math.round(product.variacao_historica_pct))}% abaixo do habitual`;
+    }
+    return "";
+  }
+
+  function promoterText(product) {
+    const parts = [`Nota ${product.score_oportunidade.toFixed(0)}/100`];
+    if (product.comissao_estimada != null) parts.push(`comissão ~${brl.format(product.comissao_estimada)}`);
+    else parts.push("comissão: sem dado");
+    if (product.link_tipo === "sem_comissao") parts.push("link SEM comissão: configure a tag/API");
+    else if (product.link_tipo === "rastreio") parts.push("link de rastreio (melhor esforço)");
+    return parts.join(" · ");
+  }
+
+  function setBadge(badge, band) {
+    badge.className = "badge";
+    if (band) {
+      badge.classList.add(`band--${band.id}`);
+      badge.textContent = band.label;
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  /* Clique simples abre os detalhes; Ctrl/Cmd/botão do meio continua abrindo a Shopee. */
+  const isPlainClick = (event) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+
   function buildCard(product) {
     const node = el.template.content.firstElementChild.cloneNode(true);
     const band = bandById(product.faixa_id);
-    const url = safeUrl(product.affiliate_url) || safeUrl(product.url_limpa) || "https://shopee.com.br/";
+    const url = productUrl(product);
 
     if (product.desatualizado) node.classList.add("card--stale");
 
     const media = node.querySelector(".card__media");
     media.href = url;
+    media.addEventListener("click", (event) => {
+      if (!isPlainClick(event)) return;
+      event.preventDefault();
+      openProduct(product);
+    });
     const img = media.querySelector("img");
     const imageUrl = safeUrl(product.imagem_url, { shopeeOnly: false });
     if (imageUrl) {
@@ -306,45 +399,16 @@
       discount.textContent = `-${product.percentual_desconto}%`;
       discount.hidden = false;
     }
+    setBadge(media.querySelector(".badge"), band);
 
-    const badge = node.querySelector(".badge");
-    if (band) {
-      badge.classList.add(`band--${band.id}`);
-      badge.textContent = band.label;
-    } else {
-      badge.remove();
-    }
-    const title = node.querySelector(".card__title");
-    title.textContent = product.titulo;
-    title.title = product.titulo;
+    const details = node.querySelector(".card__details");
+    details.textContent = product.titulo;
+    details.title = product.titulo;
+    details.addEventListener("click", () => openProduct(product));
 
-    node.querySelector(".card__price").textContent = brl.format(product.preco_atual);
-    const original = node.querySelector(".card__original");
-    if (product.preco_variavel) {
-      const from = document.createElement("span");
-      from.className = "card__from";
-      from.textContent = "a partir de";
-      node.querySelector(".card__prices").prepend(from);
-      original.remove();
-    } else if (product.preco_original && product.preco_original > product.preco_atual) {
-      original.textContent = brl.format(product.preco_original);
-    } else {
-      original.remove();
-    }
-
+    fillPrices(node.querySelector(".card__prices"), product);
     const social = node.querySelector(".card__social");
-    if (product.avaliacao) {
-      const stars = document.createElement("span");
-      stars.className = "card__stars";
-      stars.textContent = `★ ${Number(product.avaliacao).toFixed(1).replace(".", ",")}`;
-      social.append(stars);
-    }
-    if (product.vendas_texto) {
-      const sold = document.createElement("span");
-      sold.textContent = product.vendas_texto;
-      social.append(sold);
-    }
-    if (!social.childElementCount) social.remove();
+    if (!fillSocial(social, product)) social.remove();
 
     const shop = node.querySelector(".card__shop");
     const shopText = [product.loja, product.categoria_nome].filter(Boolean).join(" · ");
@@ -356,22 +420,12 @@
     }
 
     const highlight = node.querySelector(".card__highlight");
-    if (product.menor_preco_historico) {
-      highlight.textContent = `Menor preço em ${product.dias_monitorado} dias`;
-      highlight.hidden = false;
-    } else if (product.variacao_historica_pct != null && product.variacao_historica_pct <= -10) {
-      highlight.textContent = `${Math.abs(Math.round(product.variacao_historica_pct))}% abaixo do habitual`;
-      highlight.hidden = false;
-    }
+    highlight.textContent = highlightText(product);
+    highlight.hidden = !highlight.textContent;
 
     const promoter = node.querySelector(".card__promoter");
     if (state.promoter) {
-      const parts = [`Nota ${product.score_oportunidade.toFixed(0)}/100`];
-      if (product.comissao_estimada != null) parts.push(`comissão ~${brl.format(product.comissao_estimada)}`);
-      else parts.push("comissão: sem dado");
-      if (product.link_tipo === "sem_comissao") parts.push("link SEM comissão: configure a tag/API");
-      else if (product.link_tipo === "rastreio") parts.push("link de rastreio (melhor esforço)");
-      promoter.textContent = parts.join(" · ");
+      promoter.textContent = promoterText(product);
       promoter.hidden = false;
     }
 
@@ -388,8 +442,275 @@
     node.querySelector(".card__open").href = url;
     node.querySelector(".card__copy-link").addEventListener("click", () => copyText(url, "Link copiado!"));
     node.querySelector(".card__copy-text").addEventListener("click", () =>
-      copyText(product.copy_divulgacao || `${product.titulo}\n${brl.format(product.preco_atual)}\n${url}`, "Texto copiado! É só colar no grupo."));
+      copyText(shareText(product), "Texto copiado! É só colar no grupo."));
     return node;
+  }
+
+  /* ------------------------------------------------------- tela do produto */
+  const HISTORY_DIR = "data/historico";
+  const SLUG_PATTERN = /^[a-z0-9-]{1,60}$/;
+  const historyCache = new Map();
+  const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+  const longDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
+  const DAY_MS = 86400000;
+
+  function loadCategoryHistory(slug) {
+    if (!SLUG_PATTERN.test(slug || "")) return Promise.resolve({});
+    if (!historyCache.has(slug)) {
+      const request = fetch(`${HISTORY_DIR}/${slug}.json`, { cache: "no-cache" })
+        .then((response) => (response.ok ? response.json() : {}))
+        .catch(() => ({}));
+      historyCache.set(slug, request);
+    }
+    return historyCache.get(slug);
+  }
+
+  /* Pontos [timestamp UTC, preço] válidos e ordenados. */
+  function cleanSeries(raw) {
+    if (!Array.isArray(raw)) return [];
+    const points = [];
+    for (const point of raw) {
+      if (!Array.isArray(point) || point.length !== 2) continue;
+      const time = Date.parse(`${point[0]}T00:00:00Z`);
+      const price = Number(point[1]);
+      if (Number.isFinite(time) && Number.isFinite(price) && price > 0) points.push([time, price]);
+    }
+    return points.sort((a, b) => a[0] - b[0]);
+  }
+
+  function openProduct(product) {
+    const dialog = el.pdp;
+    if (!dialog || typeof dialog.showModal !== "function") {
+      window.open(productUrl(product), "_blank", "noopener");
+      return;
+    }
+    state.openProduct = product.id;
+    const band = bandById(product.faixa_id);
+    const url = productUrl(product);
+    const $p = (id) => dialog.querySelector(`#${id}`);
+
+    $p("pdp-media").href = url;
+    const img = $p("pdp-img");
+    const imageUrl = safeUrl(product.imagem_url, { shopeeOnly: false });
+    img.hidden = !imageUrl;
+    img.src = imageUrl || "";
+    img.alt = imageUrl ? product.titulo : "";
+    const discount = $p("pdp-discount");
+    discount.hidden = !(product.percentual_desconto > 0 && !product.preco_variavel);
+    discount.textContent = `-${product.percentual_desconto}%`;
+
+    $p("pdp-crumb").textContent = [product.categoria_nome, product.loja].filter(Boolean).join(" · ");
+    $p("pdp-title").textContent = product.titulo;
+    const social = $p("pdp-social");
+    social.hidden = !fillSocial(social, product);
+    fillPrices($p("pdp-prices"), product);
+    setBadge($p("pdp-badge"), band);
+    const highlight = $p("pdp-highlight");
+    highlight.textContent = highlightText(product);
+    highlight.hidden = !highlight.textContent;
+    const promoter = $p("pdp-promoter");
+    promoter.textContent = state.promoter ? promoterText(product) : "";
+    promoter.hidden = !state.promoter;
+
+    $p("pdp-open").href = url;
+    $p("pdp-copy-link").onclick = () => copyText(url, "Link copiado!");
+    $p("pdp-copy-text").onclick = () => copyText(shareText(product), "Texto copiado! É só colar no grupo.");
+
+    renderRuler(product, band);
+    renderChartPlaceholder("Carregando histórico…");
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    writeUrlState();
+
+    loadCategoryHistory(product.categoria).then((history) => {
+      if (state.openProduct !== product.id) return;
+      renderHistory(product, cleanSeries(history && history[product.id]));
+    });
+  }
+
+  function renderRuler(product, band) {
+    const track = el.pdpRulerTrack;
+    const marker = el.pdpRulerMarker;
+    const text = el.pdpRulerText;
+    const cuts = Array.isArray(state.percentis) && state.percentis.length === 4 ? state.percentis.map(Number) : [15, 35, 65, 85];
+    const edges = [0, ...cuts, 100];
+    track.replaceChildren();
+    state.bands.forEach((item, index) => {
+      const segment = document.createElement("span");
+      segment.className = `band--${item.id}`;
+      segment.style.flexGrow = String(Math.max(1, edges[index + 1] - edges[index]));
+      segment.title = item.label;
+      track.append(segment);
+    });
+
+    const stats = state.categories.find((c) => c.slug === product.categoria);
+    if (product.percentil_categoria == null || !band) {
+      marker.hidden = true;
+      text.textContent = "Ainda não há produtos suficientes nesta categoria para comparar o preço.";
+      return;
+    }
+    const position = Math.min(100, Math.max(0, Number(product.percentil_categoria)));
+    marker.hidden = false;
+    marker.style.left = `${position}%`;
+    const cheaperThan = Math.max(0, Math.round(100 - position));
+    const name = (product.categoria_nome || "").toLowerCase();
+    let sentence = `${band.label}: mais barato que ~${cheaperThan}% dos mais vendidos de ${name || "sua categoria"}.`;
+    if (stats && Number(stats.preco_mediana) > 0) {
+      sentence += ` Preço típico da categoria: ${brl.format(Number(stats.preco_mediana))}.`;
+    }
+    text.textContent = sentence;
+  }
+
+  function renderChartPlaceholder(message) {
+    el.pdpChart.replaceChildren();
+    el.pdpChart.classList.add("chart--empty");
+    el.pdpChartText.textContent = message;
+    el.pdpTableWrap.hidden = true;
+  }
+
+  function renderHistory(product, series) {
+    if (series.length < 2) {
+      renderChartPlaceholder(series.length === 1
+        ? "O Quartil começou a acompanhar este produto agora. O gráfico aparece a partir do segundo dia."
+        : "Ainda não há histórico de preço para este produto.");
+      return;
+    }
+    el.pdpChart.classList.remove("chart--empty");
+    drawChart(el.pdpChart, series);
+
+    const prices = series.map((point) => point[1]);
+    const low = Math.min(...prices);
+    const lowPoint = series.find((point) => point[1] === low);
+    const days = Math.round((series[series.length - 1][0] - series[0][0]) / DAY_MS) + 1;
+    el.pdpChartText.textContent =
+      `Menor preço em ${days} dias: ${brl.format(low)} (${shortDate.format(lowPoint[0])}). ` +
+      `Maior: ${brl.format(Math.max(...prices))}. Hoje: ${brl.format(product.preco_atual)}.`;
+
+    const rows = document.createDocumentFragment();
+    for (const [time, price] of [...series].reverse()) {
+      const row = document.createElement("tr");
+      const day = document.createElement("td");
+      day.textContent = longDate.format(time);
+      const value = document.createElement("td");
+      value.textContent = brl.format(price);
+      row.append(day, value);
+      rows.append(row);
+    }
+    el.pdpTable.replaceChildren(rows);
+    el.pdpTableWrap.hidden = false;
+  }
+
+  /* Gráfico de linha simples em SVG, com linha-guia e dica ao passar o mouse ou usar as setas. */
+  function drawChart(container, series) {
+    const SVG = "http://www.w3.org/2000/svg";
+    const make = (tag, attrs) => {
+      const node = document.createElementNS(SVG, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      return node;
+    };
+    container.replaceChildren();
+    const width = Math.max(260, Math.round(container.clientWidth || 560));
+    const height = 190;
+    const pad = { top: 14, right: 16, bottom: 26, left: 66 };
+    const innerW = width - pad.left - pad.right;
+    const innerH = height - pad.top - pad.bottom;
+
+    const prices = series.map((point) => point[1]);
+    let low = Math.min(...prices);
+    let high = Math.max(...prices);
+    const spread = high - low || high * 0.1 || 1;
+    low = Math.max(0, low - spread * 0.25);
+    high += spread * 0.25;
+    const t0 = series[0][0];
+    const t1 = series[series.length - 1][0];
+    const x = (time) => pad.left + (t1 === t0 ? innerW / 2 : ((time - t0) / (t1 - t0)) * innerW);
+    const y = (price) => pad.top + (1 - (price - low) / (high - low)) * innerH;
+
+    const svg = make("svg", { viewBox: `0 0 ${width} ${height}`, width, height, class: "chart__svg", role: "img", tabindex: 0 });
+    svg.setAttribute("aria-label", `Gráfico do preço de ${shortDate.format(t0)} a ${shortDate.format(t1)}. Use as setas para ver cada dia.`);
+
+    for (let i = 0; i <= 2; i += 1) {
+      const value = low + ((high - low) * i) / 2;
+      const gy = y(value);
+      svg.append(make("line", { x1: pad.left, x2: width - pad.right, y1: gy, y2: gy, class: "chart__grid" }));
+      const label = make("text", { x: pad.left - 8, y: gy + 4, class: "chart__axis", "text-anchor": "end" });
+      label.textContent = brl.format(value);
+      svg.append(label);
+    }
+    [[t0, "start"], [t1, "end"]].forEach(([time, anchor]) => {
+      const label = make("text", { x: x(time), y: height - 6, class: "chart__axis", "text-anchor": anchor });
+      label.textContent = shortDate.format(time);
+      svg.append(label);
+    });
+
+    const path = series.map(([time, price], i) => `${i ? "L" : "M"}${x(time).toFixed(1)},${y(price).toFixed(1)}`).join(" ");
+    const baseY = pad.top + innerH;
+    svg.append(make("path", { d: `${path} L${x(t1).toFixed(1)},${baseY} L${x(t0).toFixed(1)},${baseY} Z`, class: "chart__area" }));
+    svg.append(make("path", { d: path, class: "chart__line" }));
+    const last = series[series.length - 1];
+    svg.append(make("circle", { cx: x(last[0]), cy: y(last[1]), r: 4.5, class: "chart__dot" }));
+
+    const guide = make("line", { y1: pad.top, y2: baseY, class: "chart__guide", visibility: "hidden" });
+    const focus = make("circle", { r: 5, class: "chart__dot chart__dot--focus", visibility: "hidden" });
+    svg.append(guide, focus);
+
+    const tip = document.createElement("div");
+    tip.className = "chart__tip";
+    tip.hidden = true;
+    const tipValue = document.createElement("strong");
+    const tipDate = document.createElement("span");
+    tip.append(tipValue, tipDate);
+    container.append(svg, tip);
+
+    let current = -1;
+    const show = (index) => {
+      current = Math.max(0, Math.min(series.length - 1, index));
+      const [time, price] = series[current];
+      const px = x(time);
+      const py = y(price);
+      guide.setAttribute("x1", px);
+      guide.setAttribute("x2", px);
+      guide.setAttribute("visibility", "visible");
+      focus.setAttribute("cx", px);
+      focus.setAttribute("cy", py);
+      focus.setAttribute("visibility", "visible");
+      tipValue.textContent = brl.format(price);
+      tipDate.textContent = longDate.format(time);
+      tip.hidden = false;
+      const scale = container.clientWidth / width || 1;
+      const left = Math.min(Math.max(px * scale, 70), container.clientWidth - 70);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${py * scale}px`;
+    };
+    const hide = () => {
+      guide.setAttribute("visibility", "hidden");
+      focus.setAttribute("visibility", "hidden");
+      tip.hidden = true;
+    };
+    const nearest = (clientX) => {
+      const box = svg.getBoundingClientRect();
+      const px = ((clientX - box.left) / box.width) * width;
+      let best = 0;
+      series.forEach(([time], i) => {
+        if (Math.abs(x(time) - px) < Math.abs(x(series[best][0]) - px)) best = i;
+      });
+      return best;
+    };
+    svg.addEventListener("pointermove", (event) => show(nearest(event.clientX)));
+    svg.addEventListener("pointerdown", (event) => show(nearest(event.clientX)));
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("focus", () => show(series.length - 1));
+    svg.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        show((current < 0 ? series.length - 1 : current) + (event.key === "ArrowLeft" ? -1 : 1));
+      }
+    });
+  }
+
+  function closeProduct() {
+    if (el.pdp && el.pdp.open) el.pdp.close();
   }
 
   function renderGrid() {
@@ -444,6 +765,7 @@
   function readUrlState() {
     const params = new URLSearchParams(location.search);
     state.query = params.get("q") || "";
+    state.pendingProduct = (params.get("produto") || "").slice(0, 40);
     const category = params.get("cat") || "";
     state.category = [...el.category.options].some((o) => o.value === category) ? category : "";
     const validBands = new Set(state.bands.map((b) => b.id));
@@ -465,6 +787,7 @@
     if (state.category) params.set("cat", state.category);
     if (state.activeBands.size) params.set("faixa", [...state.activeBands].join(","));
     if (state.sort !== "oportunidade") params.set("ordem", state.sort);
+    if (state.openProduct) params.set("produto", state.openProduct);
     const query = params.toString();
     history.replaceState(null, "", query ? `?${query}` : location.pathname);
   }
@@ -533,6 +856,16 @@
       const open = el.filters.classList.toggle("is-open");
       el.filtersToggle.setAttribute("aria-expanded", String(open));
     });
+    if (el.pdp) {
+      el.pdpClose.addEventListener("click", closeProduct);
+      el.pdp.addEventListener("click", (event) => {
+        if (event.target === el.pdp) closeProduct(); /* clique fora da janela */
+      });
+      el.pdp.addEventListener("close", () => {
+        state.openProduct = null;
+        writeUrlState();
+      });
+    }
     el.more.addEventListener("click", () => {
       state.shown += PAGE_SIZE;
       applyFilters({ resetPaging: false });

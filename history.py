@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import statistics
 import tempfile
 from datetime import date, datetime, timedelta
@@ -31,6 +32,7 @@ log = logging.getLogger("quartil.history")
 MIN_DAYS_FOR_RECORD = 3          # dias anteriores necessários para afirmar "menor preço"
 MIN_DAYS_FOR_VARIATION = 2       # dias anteriores necessários para calcular variação
 RECORD_TOLERANCE = 0.005         # 0,5%: centavos de diferença não contam como "novo recorde"
+SAFE_SLUG = re.compile(r"^[a-z0-9-]{1,60}$")
 
 
 class PriceHistory:
@@ -113,19 +115,46 @@ class PriceHistory:
                 del self.data[item_id]
 
     def save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=self.path.parent, suffix=".tmp")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                # Uma linha por produto: diffs pequenos no Git e arquivo enxuto.
-                handle.write("{\n")
-                items = sorted(self.data.items())
-                for index, (item_id, entry) in enumerate(items):
-                    line = json.dumps(item_id) + ": " + json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
-                    handle.write(line + (",\n" if index < len(items) - 1 else "\n"))
-                handle.write("}\n")
-            os.replace(tmp, self.path)
-        except BaseException:
-            Path(tmp).unlink(missing_ok=True)
-            raise
+        # Uma linha por produto: diffs pequenos no Git e arquivo enxuto.
+        lines = [json.dumps(item_id) + ": " + json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
+                 for item_id, entry in sorted(self.data.items())]
+        _write_atomic(self.path, "{\n" + ",\n".join(lines) + ("\n" if lines else "") + "}\n")
         log.info("[Histórico] %d produtos com histórico salvo.", len(self.data))
+
+    def export_for_site(self, products: Iterable[Product], folder: Path) -> int:
+        """Publica o histórico dos produtos da vitrine, um arquivo por categoria.
+
+        O site só baixa o arquivo da categoria quando alguém abre um produto,
+        então o carregamento da vitrine continua leve. Retorna quantos produtos
+        tiveram histórico publicado.
+        """
+        by_category: dict[str, dict[str, list[list[Any]]]] = {}
+        for product in products:
+            entry = self.data.get(product.id)
+            if not entry or not SAFE_SLUG.match(product.categoria):
+                continue
+            points = [[day, round(price, 2)] for day, price in entry["p"]]
+            by_category.setdefault(product.categoria, {})[product.id] = points
+
+        folder.mkdir(parents=True, exist_ok=True)
+        for slug, items in by_category.items():
+            lines = [json.dumps(item_id) + ":" + json.dumps(points, separators=(",", ":"))
+                     for item_id, points in sorted(items.items())]
+            _write_atomic(folder / f"{slug}.json", "{\n" + ",\n".join(lines) + "\n}\n")
+        for old in folder.glob("*.json"):
+            if old.stem not in by_category:
+                old.unlink()
+        return sum(len(items) for items in by_category.values())
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """Grava em arquivo temporário e troca de uma vez: ninguém lê um arquivo pela metade."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
