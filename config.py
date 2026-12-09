@@ -235,6 +235,8 @@ class Settings:
     telegram_repost_days: int
     telegram_max_per_category: int
     telegram_state_path: Path
+    telegram_alert_chat_id: str
+    alerts_path: Path
 
     @property
     def has_api_credentials(self) -> bool:
@@ -303,6 +305,8 @@ def load_settings(**overrides: object) -> Settings:
         telegram_repost_days=_env_int("TELEGRAM_REPOST_DAYS", 7, minimum=1),
         telegram_max_per_category=_env_int("TELEGRAM_MAX_PER_CATEGORY", 2, minimum=1),
         telegram_state_path=_env_path("TELEGRAM_STATE_PATH", "data/telegram_postados.json"),
+        telegram_alert_chat_id=_env_str("TELEGRAM_ALERT_CHAT_ID"),
+        alerts_path=_env_path("ALERTS_PATH", "alertas.txt"),
     )
     clean = {k: v for k, v in overrides.items() if v is not None}
     return replace(settings, **clean) if clean else settings

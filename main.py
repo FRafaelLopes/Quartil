@@ -36,6 +36,7 @@ from config import (
     load_settings,
 )
 from affiliate import AffiliateLinker
+from alerts import load_alerts
 from classifier import classify_products
 from history import PriceHistory
 from models import Product
@@ -355,7 +356,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if settings.has_telegram and not args.no_telegram:
         try:
-            TelegramPublisher(settings).publish(products)
+            publisher = TelegramPublisher(settings)
+            publisher.publish(products)
+            publisher.send_alerts(products, load_alerts(settings.alerts_path))
         except Exception as exc:  # noqa: BLE001 - falha no Telegram nunca deve derrubar a vitrine
             log.warning("[Telegram] Publicação falhou: %s", exc)
     return 0

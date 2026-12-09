@@ -36,6 +36,7 @@ jobs:
       SHOPEE_SUB_ID: ${{ vars.SHOPEE_SUB_ID || 'quartil' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_ALERT_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID }}
       TELEGRAM_MIN_SCORE: ${{ vars.TELEGRAM_MIN_SCORE || '55' }}
       TELEGRAM_MAX_POSTS: ${{ vars.TELEGRAM_MAX_POSTS || '5' }}
       PYTHONUTF8: "1"

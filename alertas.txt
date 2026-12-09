@@ -1,0 +1,12 @@
+# Alertas de preço do Quartil
+#
+# Um produto por linha: o ID ou o link do produto na Shopee e, se quiser, o preço alvo.
+# Sem preço alvo, o aviso chega quando o produto atinge o menor preço já registrado.
+# O aviso vai para o Telegram (TELEGRAM_ALERT_CHAT_ID ou, se não houver, TELEGRAM_CHAT_ID).
+# Vale para produtos que aparecem na vitrine.
+#
+# Dica: na vitrine, abra o produto e clique em "Avisar no Telegram"; a linha já vem pronta.
+#
+# Exemplos (apague o # do começo para ativar):
+# 22712345678
+# https://shopee.com.br/product/123456/22712345678 45,90

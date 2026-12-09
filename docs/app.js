@@ -29,7 +29,10 @@
     percentis: [],
     openProduct: null,
     pendingProduct: "",
+    favorites: new Set(),
+    onlyFavorites: false,
   };
+  const canShare = typeof navigator.share === "function";
 
   const $ = (selector) => document.querySelector(selector);
   const el = {
@@ -59,6 +62,8 @@
     updateLink: $("#update-link"),
     updateNotes: $("#update-notes"),
     setup: $("#setup"),
+    onlyFav: $("#only-fav"),
+    favCount: $("#fav-count"),
     pdp: $("#pdp"),
     pdpClose: $("#pdp-close"),
     pdpChart: $("#pdp-chart"),
@@ -218,7 +223,7 @@
   }
 
   function updateBandCounts() {
-    const base = state.products.filter((p) => matchesQuery(p) && matchesCategory(p));
+    const base = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesFavorite(p));
     for (const chip of el.bands.querySelectorAll(".chip")) {
       const n = base.filter((p) => p.faixa_id === chip.dataset.band).length;
       chip.querySelector(".chip__count").textContent = integer.format(n);
@@ -233,6 +238,7 @@
   };
   const matchesCategory = (p) => !state.category || p.categoria === state.category;
   const matchesBand = (p) => state.activeBands.size === 0 || state.activeBands.has(p.faixa_id);
+  const matchesFavorite = (p) => !state.onlyFavorites || state.favorites.has(String(p.id));
 
   const sorters = {
     relevancia: (a, b) => b.vendas - a.vendas || a.relevancia - b.relevancia,
@@ -247,7 +253,7 @@
   function applyFilters({ resetPaging = true } = {}) {
     if (resetPaging) state.shown = PAGE_SIZE;
     const sorter = sorters[state.sort] || sorters.oportunidade;
-    state.filtered = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesBand(p)).sort(sorter);
+    state.filtered = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesBand(p) && matchesFavorite(p)).sort(sorter);
     updateBandCounts();
     updateCategoryNav();
     updateFiltersToggle();
@@ -427,6 +433,17 @@
 
     if (product.desatualizado) node.classList.add("card--stale");
 
+    const fav = node.querySelector(".fav");
+    fav.dataset.id = String(product.id);
+    setFavoriteButton(fav, state.favorites.has(String(product.id)));
+    fav.addEventListener("click", () => toggleFavorite(product));
+
+    const share = node.querySelector(".card__share");
+    if (canShare) {
+      share.hidden = false;
+      share.addEventListener("click", () => shareProduct(product));
+    }
+
     const media = node.querySelector(".card__media");
     media.href = url;
     media.addEventListener("click", (event) => {
@@ -563,6 +580,16 @@
     $p("pdp-open").href = url;
     $p("pdp-copy-link").onclick = () => copyText(url, "Link copiado!");
     $p("pdp-copy-text").onclick = () => copyText(shareText(product), "Texto copiado! É só colar no grupo.");
+    const favButton = $p("pdp-fav");
+    favButton.dataset.id = String(product.id);
+    setFavoriteButton(favButton, state.favorites.has(String(product.id)));
+    favButton.onclick = () => toggleFavorite(product);
+    const shareButton = $p("pdp-share");
+    shareButton.hidden = !canShare;
+    shareButton.onclick = () => shareProduct(product);
+    const alertButton = $p("pdp-alert");
+    alertButton.hidden = !state.promoter;
+    alertButton.onclick = () => createAlert(product);
 
     renderRuler(product, band);
     renderChartPlaceholder("Carregando histórico…");
@@ -769,6 +796,14 @@
 
     const total = state.filtered.length;
     el.empty.hidden = total > 0 || state.products.length === 0;
+    const [emptyTitle, emptyText] = el.empty.querySelectorAll("p");
+    if (state.onlyFavorites && !state.products.some((p) => state.favorites.has(String(p.id)))) {
+      emptyTitle.textContent = "Você ainda não salvou favoritos.";
+      emptyText.textContent = "Toque no coração de um produto para guardar aqui.";
+    } else {
+      emptyTitle.textContent = "Nenhuma oferta com esses filtros.";
+      emptyText.textContent = "Tente outra categoria ou libere mais faixas de preço.";
+    }
     el.more.hidden = state.shown >= total;
     if (state.products.length === 0) {
       el.info.textContent = "Ainda não há ofertas coletadas. A vitrine é preenchida na primeira execução do pipeline.";
@@ -814,6 +849,10 @@
     const params = new URLSearchParams(location.search);
     state.query = params.get("q") || "";
     state.pendingProduct = (params.get("produto") || "").slice(0, 40);
+    state.favorites = loadFavorites();
+    state.onlyFavorites = params.get("fav") === "1";
+    el.onlyFav.checked = state.onlyFavorites;
+    updateFavoriteCount();
     const category = params.get("cat") || "";
     state.category = [...el.category.options].some((o) => o.value === category) ? category : "";
     const validBands = new Set(state.bands.map((b) => b.id));
@@ -837,6 +876,7 @@
     if (state.activeBands.size) params.set("faixa", [...state.activeBands].join(","));
     if (state.sort !== "oportunidade") params.set("ordem", state.sort);
     if (state.openProduct) params.set("produto", state.openProduct);
+    if (state.onlyFavorites) params.set("fav", "1");
     const query = params.toString();
     history.replaceState(null, "", query ? `?${query}` : location.pathname);
   }
@@ -880,7 +920,13 @@
       else state.activeBands.add(id);
       applyFilters();
     });
+    el.onlyFav.addEventListener("change", () => {
+      state.onlyFavorites = el.onlyFav.checked;
+      applyFilters();
+    });
     el.reset.addEventListener("click", () => {
+      state.onlyFavorites = false;
+      el.onlyFav.checked = false;
       state.query = "";
       state.category = "";
       state.activeBands.clear();
@@ -931,7 +977,7 @@
 
   /* No celular os filtros ficam recolhidos; o botão mostra quantos estão ativos. */
   function updateFiltersToggle() {
-    const active = state.activeBands.size;
+    const active = state.activeBands.size + (state.onlyFavorites ? 1 : 0);
     el.filtersToggle.textContent = active ? `Filtros (${active})` : "Filtros";
   }
 
@@ -1016,6 +1062,67 @@
       ? `https://github.com/${repo}/actions/workflows/atualizar_quartil.yml`
       : `https://github.com/${UPSTREAM_REPO}/releases`;
     el.update.hidden = !state.promoter;
+  }
+
+  /* ------------------------------------------------- favoritos e compartilhar */
+  const FAVORITES_KEY = "quartil:favoritos";
+  const MAX_FAVORITES = 500;
+
+  function loadFavorites() {
+    try {
+      const list = JSON.parse(readPreference(FAVORITES_KEY) || "[]");
+      return new Set((Array.isArray(list) ? list : []).map(String).filter((id) => /^\d{1,20}$/.test(id)).slice(-MAX_FAVORITES));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function setFavoriteButton(button, active) {
+    button.setAttribute("aria-pressed", String(active));
+    const label = active ? "Remover dos favoritos" : "Salvar nos favoritos";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    const text = button.querySelector("span");
+    if (text) text.textContent = active ? "Salvo" : "Salvar";
+  }
+
+  function updateFavoriteCount() {
+    const n = state.products.filter((p) => state.favorites.has(String(p.id))).length;
+    el.favCount.textContent = n ? `(${integer.format(n)})` : "";
+  }
+
+  function toggleFavorite(product) {
+    const id = String(product.id);
+    const active = !state.favorites.has(id);
+    if (active) state.favorites.add(id);
+    else state.favorites.delete(id);
+    writePreference(FAVORITES_KEY, JSON.stringify([...state.favorites].slice(-MAX_FAVORITES)));
+    for (const button of document.querySelectorAll(`.fav[data-id="${id}"], #pdp-fav[data-id="${id}"]`)) {
+      setFavoriteButton(button, active);
+    }
+    updateFavoriteCount();
+    showToast(active ? "Salvo nos favoritos." : "Removido dos favoritos.");
+    if (state.onlyFavorites && !active) applyFilters({ resetPaging: false });
+  }
+
+  async function shareProduct(product) {
+    try {
+      await navigator.share({ title: product.titulo, text: shareText(product) });
+    } catch (error) {
+      if (error && error.name === "AbortError") return; /* a pessoa fechou a janela de compartilhar */
+      copyText(shareText(product), "Texto copiado! É só colar no grupo.");
+    }
+  }
+
+  /* Alerta de preço: copia a linha pronta e abre o alertas.txt do repositório para colar. */
+  function createAlert(product) {
+    const title = String(product.titulo || "").replace(/[#\r\n]+/g, " ").slice(0, 60).trim();
+    const line = `${product.id}    # ${title}`;
+    const repo = siteRepository();
+    copyText(line, repo ? "Linha copiada! Cole no alertas.txt e clique em Commit changes." : "Linha copiada! Cole no arquivo alertas.txt do seu repositório.");
+    if (repo) {
+      window.open(`https://github.com/${repo}/edit/main/alertas.txt`, "_blank", "noopener");
+    }
   }
 
   /* ------------------------------------------------------ app instalável */

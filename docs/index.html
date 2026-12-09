@@ -104,6 +104,15 @@
           <div class="bands" id="bands" role="group" aria-label="Faixa de preço"></div>
         </div>
         <div class="filters__group">
+          <h2 class="filters__title">Favoritos</h2>
+          <label class="toggle">
+            <input type="checkbox" id="only-fav">
+            <span class="toggle__track" aria-hidden="true"></span>
+            <span>Só meus favoritos <span class="fav-count" id="fav-count"></span></span>
+          </label>
+          <p class="filters__hint">Toque no coração de um produto para salvar. Fica guardado só neste navegador.</p>
+        </div>
+        <div class="filters__group">
           <h2 class="filters__title">Divulgação</h2>
           <label class="toggle">
             <input type="checkbox" id="promoter">
@@ -192,9 +201,12 @@
         <div class="pdp__metrics" id="pdp-promoter" hidden></div>
         <div class="pdp__actions">
           <a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+          <button type="button" class="btn btn--ghost pdp__fav" id="pdp-fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Salvar</span></button>
+          <button type="button" class="btn btn--ghost" id="pdp-share" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg><span>Compartilhar</span></button>
           <button type="button" class="btn btn--ghost" id="pdp-copy-link">Copiar link</button>
           <button type="button" class="btn btn--ghost" id="pdp-copy-text">Copiar texto</button>
         </div>
+        <button type="button" class="link-button pdp__alert" id="pdp-alert">Avisar no Telegram quando o preço baixar</button>
         <p class="pdp__note">Preço e estoque mudam rápido. Confira na Shopee antes de comprar.</p>
       </div>
     </div>
@@ -222,6 +234,7 @@
 
   <template id="card-template">
     <article class="card">
+      <button type="button" class="fav" aria-pressed="false" aria-label="Salvar nos favoritos" title="Salvar nos favoritos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <a class="card__media" target="_blank" rel="noopener sponsored">
         <img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="card__discount" hidden></span>
@@ -239,7 +252,10 @@
         <p class="card__shop"></p>
         <p class="card__promoter" hidden></p>
         <div class="card__actions">
-          <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+          <div class="card__buy">
+            <a class="btn btn--primary card__open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+            <button type="button" class="btn btn--ghost btn--icon card__share" aria-label="Compartilhar" title="Compartilhar no WhatsApp, Telegram..." hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg></button>
+          </div>
           <button type="button" class="btn btn--ghost card__copy-link">Copiar link</button>
           <button type="button" class="btn btn--ghost card__copy-text" title="Texto pronto para colar no WhatsApp ou Telegram">Copiar texto</button>
         </div>

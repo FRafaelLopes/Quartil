@@ -26,6 +26,7 @@ from typing import Any, Iterable
 import requests
 
 from affiliate import format_brl
+from alerts import Watch, due_alerts, state_key
 from config import PRICE_BANDS, Settings
 from models import Product, is_safe_shopee_url
 
@@ -74,6 +75,22 @@ def build_caption(product: Product) -> str:
     lines.append("<i>Preço e estoque podem mudar a qualquer momento.</i>")
     caption = "\n".join(lines)
     return caption[:CAPTION_LIMIT]
+
+
+def build_alert_caption(product: Product, watch: Watch) -> str:
+    esc = html.escape
+    title = product.titulo if len(product.titulo) <= 120 else product.titulo[:119].rsplit(" ", 1)[0] + "…"
+    lines = ["🔔 <b>Alerta de preço</b>", "", f"📦 {esc(title)}", ""]
+    price = f"<b>{esc(format_brl(product.preco_atual))}</b>"
+    if watch.target:
+        lines.append(f"💸 Agora por {price} (seu alvo: {esc(format_brl(watch.target))})")
+    else:
+        lines.append(f"💸 Agora por {price}, o menor preço em {product.dias_monitorado} dias")
+    if product.preco_min_historico and not product.menor_preco_historico:
+        lines.append(f"📉 Menor preço já registrado: {esc(format_brl(product.preco_min_historico))}")
+    lines.append("")
+    lines.append(f'👉 <a href="{esc(product.affiliate_url, quote=True)}">Ver na Shopee</a>')
+    return "\n".join(lines)[:CAPTION_LIMIT]
 
 
 class TelegramPublisher:
@@ -181,6 +198,29 @@ class TelegramPublisher:
             "chat_id": self.settings.telegram_chat_id,
             "text": "✅ Quartil conectado! As melhores ofertas vão aparecer aqui automaticamente.",
         })
+
+    def send_alerts(self, products: Iterable[Product], watches: Iterable[Watch]) -> int:
+        """Avisa os produtos vigiados em alertas.txt que ficaram baratos."""
+        due = due_alerts(products, watches, self.state, self.now)
+        if not due:
+            return 0
+        chat_id = self.settings.telegram_alert_chat_id or self.settings.telegram_chat_id
+        sent = 0
+        for product, watch in due:
+            caption = build_alert_caption(product, watch)
+            keyboard = {"inline_keyboard": [[{"text": "🛒 Ver na Shopee", "url": product.affiliate_url}]]}
+            try:
+                self._call("sendMessage", {"chat_id": chat_id, "parse_mode": "HTML", "text": caption,
+                                           "reply_markup": keyboard, "disable_web_page_preview": False})
+            except TelegramError as exc:
+                log.warning("[Alertas] Falha ao avisar %s: %s", product.id, exc)
+                continue
+            self.state[state_key(product.id)] = {"em": self.now.isoformat(), "preco": product.preco_atual}
+            sent += 1
+            time.sleep(1.1)
+        self.save_state()
+        log.info("[Alertas] %d alerta(s) de preço enviados.", sent)
+        return sent
 
     def publish(self, products: Iterable[Product]) -> int:
         chosen = self.select(products)

@@ -72,6 +72,9 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualiza
 | **Preço honesto** | Produto com variações aparece como "a partir de", nunca com um "de/por" enganoso. |
 | **Detalhes do produto** | Gráfico do preço nos últimos dias, régua da categoria e link para compartilhar o produto. |
 | **Nota e comissão** | Cada oferta mostra a nota de oportunidade e a comissão estimada em R$ (dá para esconder na lateral). |
+| **Favoritos** | Coração em cada produto e filtro "Só meus favoritos" (fica salvo no seu navegador). |
+| **Compartilhar** | No celular, envia o texto com o link de afiliado direto para WhatsApp, Telegram etc. |
+| **Alertas de preço** | Avisa no Telegram quando um produto que você vigia chega ao preço alvo ou ao menor preço. |
 | **App instalável** | Botão *Instalar app* cria um atalho que abre a vitrine numa janela própria, inclusive sem internet. |
 | **Bot do Telegram** | Posta as melhores ofertas sem repetir, e nunca posta link sem comissão. |
 | **SEO** | Gera páginas por categoria e o `sitemap.xml`. |
@@ -95,6 +98,15 @@ As categorias e palavras-chave ficam em `config.py`. Todos os ajustes estão com
 1. Crie um bot com o **@BotFather** e copie o token.
 2. Adicione o bot como **administrador** do seu canal.
 3. Rode o `configurar.py` de novo e responda "s" quando ele perguntar sobre o Telegram.
+
+## Alertas de preço (opcional)
+
+Precisa do bot do Telegram configurado.
+
+1. Na vitrine, abra um produto e clique em **Avisar no Telegram quando o preço baixar**. A linha do produto é copiada e o arquivo `alertas.txt` do seu repositório abre no GitHub.
+2. Cole a linha, se quiser adicione um preço alvo no fim (ex.: `45,90`) e clique em **Commit changes**.
+
+Sem preço alvo, o aviso chega quando o produto atinge o menor preço já registrado. Para receber os alertas no seu privado em vez do canal, cadastre o secret `TELEGRAM_ALERT_CHAT_ID` com o seu ID do Telegram.
 
 ## Atualizar para a versão mais recente
 
