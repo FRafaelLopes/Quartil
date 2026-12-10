@@ -63,6 +63,8 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualiza
 
 **Vídeo:** o aviso de "falta a chave" da vitrine traz um [vídeo de 1 minuto](docs/assets/video/chave-api.mp4) com esse passo a passo (telas ilustrativas).
 
+**Precisa baixar o Quartil?** Não é obrigatório. Dá para cadastrar a chave direto no site do GitHub (veja o quadro abaixo), sem baixar nada. Baixar só é preciso para usar o assistente `configurar.bat`, que testa a chave antes de guardá-la.
+
 **Onde fica a chave:** ela não é colocada no site. A vitrine é pública, e tudo o que está nela pode ser visto por qualquer visitante. A chave fica no arquivo `.env` do seu computador (que nunca vai para o GitHub) e nos *Secrets* do repositório, um cofre que só a busca automática consegue ler. É uma configuração feita uma vez só.
 
 **Atalho na área de trabalho:** abra a vitrine no Chrome ou no Edge e clique em **Instalar app**, no topo da página. O Quartil ganha um ícone e abre numa janela própria, como um programa. No celular Android funciona igual; no iPhone, use Compartilhar → *Adicionar à Tela de Início*.

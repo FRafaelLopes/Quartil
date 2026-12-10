@@ -291,6 +291,8 @@ a { color: inherit; }
 .setup p strong { color: var(--text); font-weight: 600; }
 .setup__steps { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; max-width: 760px; }
 .setup__steps li { padding-left: 4px; }
+.setup__ways { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
+.setup__ways li::marker { color: var(--muted); }
 .setup__steps li strong { font-weight: 600; }
 .setup__steps li::marker { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .setup code { font-size: .85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
