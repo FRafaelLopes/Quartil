@@ -23,14 +23,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # As chaves (secrets) só entram nos passos que precisam delas: a instalação de pacotes
+    # e as ações de terceiros nunca as recebem.
     env:
-      SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
-      SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
-      SHOPEE_AFFILIATE_TAG: ${{ secrets.SHOPEE_AFFILIATE_TAG }}
       SHOPEE_SUB_ID: ${{ vars.SHOPEE_SUB_ID || 'quartil' }}
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      TELEGRAM_ALERT_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID }}
       TELEGRAM_MIN_SCORE: ${{ vars.TELEGRAM_MIN_SCORE || '55' }}
       TELEGRAM_MAX_POSTS: ${{ vars.TELEGRAM_MAX_POSTS || '5' }}
       PYTHONUTF8: "1"
@@ -38,6 +34,9 @@ jobs:
     steps:
       - name: Verificar configuração
         id: check
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
         run: |
           if [ -z "$SHOPEE_APP_ID" ] || [ -z "$SHOPEE_APP_SECRET" ]; then
             echo "::warning title=Quartil aguardando chaves::Cadastre SHOPEE_APP_ID e SHOPEE_APP_SECRET em Settings > Secrets and variables > Actions. Coleta pulada."
@@ -47,7 +46,7 @@ jobs:
           fi
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Registra que faltam as chaves: o aviso da vitrine passa a dizer isso com todas as letras.
       - name: Registrar falta de chaves
@@ -56,7 +55,7 @@ jobs:
 
       - name: Python 3.11
         if: steps.check.outputs.ready == 'true'
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: pip
@@ -70,6 +69,14 @@ jobs:
       - name: Rodar pipeline
         id: pipeline
         if: steps.check.outputs.ready == 'true'
+        env:
+          TELEGRAM_INPUT: ${{ inputs.telegram }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+          SHOPEE_AFFILIATE_TAG: ${{ secrets.SHOPEE_AFFILIATE_TAG }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ALERT_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID }}
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           repo="${GITHUB_REPOSITORY#*/}"
@@ -79,17 +86,19 @@ jobs:
             export SITE_URL="https://${owner}.github.io/${repo}"
           fi
           extra=""
-          if [ "${{ inputs.telegram }}" = "false" ]; then extra="--no-telegram"; fi
+          if [ "$TELEGRAM_INPUT" = "false" ]; then extra="--no-telegram"; fi
           python main.py $extra
 
       # Também roda quando a busca falha ou faltam chaves, mas aí só publica o status.json
       # (os dados de ofertas nunca são publicados pela metade).
       - name: Commit dos dados atualizados
         if: ${{ !cancelled() }}
+        env:
+          PIPELINE_OUTCOME: ${{ steps.pipeline.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then
+          if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add docs data
             message="chore(dados): ofertas atualizadas"
           else

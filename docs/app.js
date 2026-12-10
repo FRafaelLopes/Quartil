@@ -444,7 +444,11 @@
   /* Clique simples abre os detalhes; Ctrl/Cmd/botão do meio continua abrindo a Shopee. */
   const isPlainClick = (event) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
 
-  function buildCard(product) {
+  /* As primeiras fotos aparecem sem rolar: carregam já, e a primeira com prioridade (ela define
+     quando a página parece pronta). As demais continuam carregando só ao chegar perto da tela. */
+  const EAGER_IMAGES = 4;
+
+  function buildCard(product, index = Infinity) {
     const node = el.template.content.firstElementChild.cloneNode(true);
     const band = bandById(product.faixa_id);
     const url = productUrl(product);
@@ -472,6 +476,8 @@
     const img = media.querySelector("img");
     const imageUrl = safeUrl(product.imagem_url, { shopeeOnly: false });
     if (imageUrl) {
+      if (index < EAGER_IMAGES) img.loading = "eager";
+      if (index === 0) img.fetchPriority = "high";
       img.src = imageUrl;
       img.alt = product.titulo;
     } else {
@@ -809,7 +815,7 @@
   function renderGrid() {
     const visible = state.filtered.slice(0, state.shown);
     const fragment = document.createDocumentFragment();
-    for (const product of visible) fragment.append(buildCard(product));
+    visible.forEach((product, index) => fragment.append(buildCard(product, index)));
     el.grid.replaceChildren(fragment);
     el.grid.setAttribute("aria-busy", "false");
 

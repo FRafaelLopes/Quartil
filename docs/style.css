@@ -192,6 +192,9 @@ a { color: inherit; }
 .catnav__list {
   display: flex;
   gap: 2px;
+  /* Reserva a altura da barra (padding 19px + linha .84rem × 1.5) antes de as categorias
+     chegarem, para a vitrine não "pular" para baixo quando os dados carregam. */
+  min-height: calc(19px + 1.26rem);
   overflow-x: auto;
   scrollbar-width: none;
 }

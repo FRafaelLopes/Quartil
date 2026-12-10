@@ -135,3 +135,26 @@ def test_api_mode_without_keys_explains_and_exits(settings, monkeypatch):
     monkeypatch.setenv("SHOPEE_APP_SECRET", "")
     monkeypatch.setattr(main, "collect", lambda *a: (_ for _ in ()).throw(AssertionError("não deveria coletar")))
     assert main.main(["--no-telegram"]) == 1
+
+
+def test_site_pages_have_strict_content_security_policy(settings, mk, monkeypatch):
+    """A vitrine e as páginas de categoria só rodam scripts do próprio site (nada inline)."""
+    import re
+    from pathlib import Path as _Path
+    import main as _main
+
+    def check(html: str) -> None:
+        match = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
+        assert match, "sem CSP"
+        policy = match.group(1)
+        assert "script-src 'self'" in policy and "object-src 'none'" in policy
+        assert "unsafe-inline" not in policy and "unsafe-eval" not in policy
+        for tag in re.findall(r"<script\b[^>]*>", html):
+            assert "src=" in tag or "application/ld+json" in tag, tag
+        assert not re.search(r"\son[a-z]+=", html), "handler inline"
+
+    check((_Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8"))
+    monkeypatch.setattr(_main, "collect", lambda s, c: ([mk(i, "pet", preco=10.0 + i) for i in range(12)], "api", None))
+    assert _main.main(["--no-telegram"]) == 0
+    for page in (settings.output_path.parent.parent / "categoria").rglob("index.html"):
+        check(page.read_text(encoding="utf-8"))

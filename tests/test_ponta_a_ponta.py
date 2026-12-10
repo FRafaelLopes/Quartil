@@ -50,3 +50,14 @@ def test_pipeline_completo_com_api_simulada(fake_api, monkeypatch):
     status = json.loads(status_path.read_text(encoding="utf-8"))
     assert status["estado"] == "chave_invalida" and status["repo"] == "maria/quartil"
     assert fake.SECRET not in status_path.read_text(encoding="utf-8")
+
+def test_secret_never_written_to_any_file_or_log(fake_api, caplog):
+    """Varre tudo o que a busca grava (site, histórico, caches, status) e o log: o Secret nunca aparece."""
+    caplog.set_level("DEBUG")
+    assert main.main(["--no-telegram", "--categories", "pet"]) == 0
+    root = fake_api.output_path.parents[2]
+    written = [path for path in root.rglob("*") if path.is_file()]
+    assert len(written) > 3
+    for path in written:
+        assert fake.SECRET.encode() not in path.read_bytes(), path
+    assert fake.SECRET not in caplog.text
