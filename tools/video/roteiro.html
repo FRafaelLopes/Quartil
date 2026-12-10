@@ -52,21 +52,6 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .copy { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 7px 14px; }
 .copy.done { border-color: var(--ok); color: var(--ok); }
 
-/* Pasta (ilustração) */
-.files { padding: 26px 30px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-.file { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 8px; font-size: 14px; color: #3c3a43; text-align: center; }
-.file svg { width: 56px; height: 56px; }
-.file.hl { background: var(--accent-soft); outline: 2px solid var(--accent); }
-
-/* Terminal (ilustração) */
-.term { position: absolute; left: 140px; top: 40px; width: 1000px; height: 540px; background: #0f0f13; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
-.term .chrome { background: #1d1c22; border-color: #2a2930; color: #b9b7c2; font-size: 13px; }
-.term .dots i { background: #3a3942; }
-.term-body { position: absolute; top: 42px; left: 0; right: 0; bottom: 0; overflow: hidden; }
-.term pre { margin: 0; padding: 18px 24px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 17px; line-height: 1.5; color: #e6e5ea; white-space: pre-wrap; }
-.term .ok { color: #4cb884; } .term .dim { color: #8f8d98; } .term .in { color: #c4b8ff; }
-.caret { display: inline-block; width: 9px; height: 19px; background: #e6e5ea; vertical-align: -3px; }
-
 /* GitHub (ilustração) */
 .gh-top { height: 56px; background: #1f2328; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 16px; }
 .gh-top b { font-weight: 600; }
@@ -89,6 +74,26 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .gh-run .state.done { border: 0; background: #1f883d; position: relative; }
 .gh-run .state.done::after { content: ""; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .gh-run small { color: #59636e; margin-left: auto; }
+.gh-side .sub { padding-left: 26px; opacity: 0; }
+.gh-view { position: absolute; inset: 22px 26px; }
+.gh-view p { margin: 0 0 16px; font-size: 15px; color: #59636e; max-width: 560px; line-height: 1.45; }
+.gh-placeholder { height: 34px; border-radius: 6px; background: #f6f8fa; border: 1px solid #d1d9e0; margin-bottom: 12px; max-width: 520px; }
+.gh-input { font-family: Consolas, "Cascadia Mono", monospace; font-size: 16px; border: 1px solid #d1d9e0; border-radius: 6px; padding: 9px 12px; min-height: 40px; max-width: 560px; margin-bottom: 14px; background: #fff; }
+.gh-input.tall { min-height: 86px; }
+.gh-input.focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9,105,218,.25); }
+.gh-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.gh-list { border: 1px solid #d1d9e0; border-radius: 6px; max-width: 620px; }
+.gh-list div { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 15px; border-top: 1px solid #d1d9e0; }
+.gh-list div:first-child { border-top: 0; font-family: inherit; font-size: 13px; color: #59636e; background: #f6f8fa; }
+.gh-list small { margin-left: auto; font-family: "Plex", system-ui, sans-serif; color: #59636e; font-size: 13px; }
+
+/* Cartão do caminho opcional */
+.optional h2 { font-size: 34px; font-weight: 600; margin: 0 0 22px; letter-spacing: -.015em; }
+.optional ol { margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 14px; width: 760px; text-align: left; }
+.optional li { display: flex; gap: 16px; align-items: center; font-size: 21px; color: #dedce5; }
+.optional li span { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #a593f2; color: #c4b8ff; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
+.optional code { font-family: Consolas, "Cascadia Mono", monospace; color: #fff; }
+.optional small { display: block; margin-top: 24px; font-size: 16px; color: #8f8d98; }
 
 /* Vitrine */
 .shot { position: absolute; left: 160px; top: 36px; width: 960px; height: 560px; border-radius: 10px; overflow: hidden; border: 1px solid #d9d7d1; box-shadow: 0 18px 50px rgba(18,17,23,.16); background: #fff; }
@@ -133,26 +138,45 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
   </div>
 </section>
 
-<!-- 2 · Pasta do Quartil -->
+<!-- 2 · Settings → Secrets -->
 <section class="scene" id="s2">
   <div class="window">
-    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">Este computador › Documentos › Quartil</div><span class="tag-illus">ilustração</span></div>
-    <div class="files">
-      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>docs</div>
-      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>data</div>
-      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>tests</div>
-      <div class="file hl" id="bat"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="#2b2a31"/><path d="M14 18l6 5-6 5M23 29h10" stroke="#a593f2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>configurar.bat</div>
-      <div class="file"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z" fill="#d9d7d1"/></svg>README.md</div>
-      <div class="file"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z" fill="#d9d7d1"/></svg>main.py</div>
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url" id="s2-url">github.com/seu-usuario/quartil</div><span class="tag-illus">ilustração</span></div>
+    <div class="gh-top"><b>seu-usuario / quartil</b></div>
+    <div class="gh-tabs"><span id="s2-code" class="on">Code</span><span>Issues</span><span>Pull requests</span><span>Actions</span><span id="tab-settings">Settings</span></div>
+    <div class="gh-body">
+      <div class="gh-side"><span id="side-general">General</span><span>Collaborators</span><span>Branches</span><span>Pages</span><span id="side-secrets">Secrets and variables ▾</span><span class="sub" id="side-actions">Actions</span></div>
+      <div class="gh-main">
+        <div class="gh-view" id="s2-repo"><h3>quartil</h3><div class="gh-placeholder"></div><div class="gh-placeholder"></div><div class="gh-placeholder" style="max-width:380px"></div></div>
+        <div class="gh-view" id="s2-general"><h3>General</h3><div class="gh-placeholder"></div><div class="gh-placeholder"></div><div class="gh-placeholder" style="max-width:380px"></div></div>
+        <div class="gh-view" id="s2-secrets"><h3>Actions secrets and variables</h3><p>Secrets ficam guardados com segurança e só os workflows do repositório conseguem ler.</p><button class="gh-green" id="new-secret">New repository secret</button></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 3 · Assistente -->
+<!-- 3 · Criar os dois secrets -->
 <section class="scene" id="s3">
-  <div class="term">
-    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><span>configurar.bat</span></div>
-    <div class="term-body" id="term-body"><pre id="term-text"></pre></div>
+  <div class="window">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url" id="s3-url">github.com/seu-usuario/quartil/settings/secrets/actions/new</div><span class="tag-illus">ilustração</span></div>
+    <div class="gh-top"><b>seu-usuario / quartil</b></div>
+    <div class="gh-tabs"><span>Code</span><span>Issues</span><span>Pull requests</span><span>Actions</span><span class="on">Settings</span></div>
+    <div class="gh-body">
+      <div class="gh-side"><span>General</span><span>Collaborators</span><span>Branches</span><span>Pages</span><span>Secrets and variables ▾</span><span class="on" style="padding-left:26px">Actions</span></div>
+      <div class="gh-main">
+        <div class="gh-view" id="s3-form">
+          <h3>New secret</h3>
+          <span class="gh-label">Name</span><div class="gh-input" id="f-name"></div>
+          <span class="gh-label">Secret</span><div class="gh-input tall" id="f-value"></div>
+          <button class="gh-green" id="add-secret">Add secret</button>
+        </div>
+        <div class="gh-view" id="s3-list">
+          <h3>Actions secrets and variables</h3>
+          <div class="gh-list" id="secret-list"><div>Repository secrets</div><div id="row-id">SHOPEE_APP_ID<small>agora</small></div><div id="row-secret">SHOPEE_APP_SECRET<small>agora</small></div></div>
+          <p style="margin-top:16px"><button class="gh-green" id="new-secret-2">New repository secret</button></p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -179,12 +203,25 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
   <div class="shot"><img src="../../docs/assets/screenshots/vitrine.png" alt=""></div>
 </section>
 
-<!-- 6 · Fim -->
-<section class="scene center title-card end-card" id="s6">
+<!-- 6 · Caminho opcional -->
+<section class="scene center title-card optional" id="s6">
+  <div>
+    <h2>Opcional: testar a chave antes</h2>
+    <ol>
+      <li><span>1</span><div>No GitHub do Quartil, clique em <b>Code → Download ZIP</b>.</div></li>
+      <li><span>2</span><div>Extraia a pasta e dê dois cliques em <code>configurar.bat</code>.</div></li>
+      <li><span>3</span><div>Cole a chave e o nome do seu repositório (ex.: <code>seu-usuario/quartil</code>).</div></li>
+    </ol>
+    <small>Precisa do Python. O assistente testa a chave e envia para os Secrets (com o GitHub CLI) ou abre a página certa.</small>
+  </div>
+</section>
+
+<!-- 7 · Fim -->
+<section class="scene center title-card end-card" id="s7">
   <div>
     <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <h2>A chave nunca vai no site</h2>
-    <p>Ela fica no seu computador e no cofre do GitHub (Secrets), que só a busca automática consegue ler. A vitrine continua pública e segura.</p>
+    <p>Ela fica no cofre do GitHub (Secrets), que só a busca automática consegue ler. A vitrine continua pública e segura.</p>
   </div>
 </section>
 
@@ -194,7 +231,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 
 <script>
 "use strict";
-const DURATION = 68;
+const DURATION = 76;
 const $ = (id) => document.getElementById(id);
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
@@ -202,54 +239,32 @@ const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 /* Cenas: [início, fim]; entram e saem com 0,5 s de fade. */
-const SCENES = { s0: [0, 4.6], s1: [4.6, 16], s2: [16, 22.5], s3: [22.5, 43], s4: [43, 56.5], s5: [56.5, 63], s6: [63, 68] };
+const SCENES = { s0: [0, 4.6], s1: [4.6, 16], s2: [16, 29], s3: [29, 44], s4: [44, 57.5], s5: [57.5, 64], s6: [64, 71], s7: [71, 76] };
 const CAPTIONS = [
   [4.6, 16, "1", "No painel do Shopee Afiliados, abra <b>Open API</b> e copie o <b>AppID</b> e o <b>Secret</b>.", "Eles aparecem depois que o acesso à Open API é aprovado."],
-  [16, 22.5, "2", "Na pasta do Quartil, no seu computador, dê dois cliques em <b>configurar.bat</b>.", "Precisa do Quartil baixado. Sem baixar nada: cadastre a chave no GitHub, em Settings → Secrets."],
-  [22.5, 43, "3", "Cole o AppID e o Secret. O assistente testa a chave e a guarda no GitHub.", "O Secret não aparece enquanto você cola. Nas perguntas, Enter aceita a opção em maiúscula."],
-  [43, 56.5, "4", "No GitHub, abra <b>Actions</b> → <b>Atualizar ofertas</b> → <b>Run workflow</b>.", "Só na primeira vez: depois, a busca roda sozinha 3 vezes por dia."],
-  [56.5, 63, "✓", "Pronto: a vitrine se preenche com as ofertas e o aviso da chave some.", "Imagem com produtos de exemplo."],
+  [16, 29, "2", "No seu repositório do GitHub: <b>Settings → Secrets and variables → Actions</b>.", "Não precisa baixar nada: é tudo no site do GitHub. Depois, clique em New repository secret."],
+  [29, 44, "3", "Crie <b>SHOPEE_APP_ID</b> com o AppID e <b>SHOPEE_APP_SECRET</b> com o Secret.", "O nome tem que ser exatamente esse. Depois de salvo, o valor fica escondido."],
+  [44, 57.5, "4", "Abra <b>Actions</b> → <b>Atualizar ofertas</b> → <b>Run workflow</b>.", "Só na primeira vez: depois, a busca roda sozinha 3 vezes por dia."],
+  [57.5, 64, "✓", "Pronto: a vitrine se preenche com as ofertas e o aviso da chave some.", "Imagem com produtos de exemplo."],
 ];
 
-/* Terminal: [instante, texto, digitado?]. Texto igual ao do configurar.py. */
-const RULE = "=".repeat(60);
-const TERM = [
-  [23.0, `${RULE}\n QUARTIL · Configuração\n${RULE}\n\n<span class="dim">O Quartil usa a Shopee Affiliate Open API, que é GRATUITA e fica na sua\nprópria conta do Shopee Afiliados.\nAs chaves ficam só no arquivo .env deste computador (ele nunca vai para o Git).</span>\n\n`],
-  [25.0, "AppID: "], [25.6, "18300000123", true], [27.4, "\n"],
-  [27.8, "Secret (não aparece ao digitar): "], [29.6, "\n"],
-  [30.0, "ID de afiliado (número do seu perfil; Enter para pular): "], [31.6, "\n"],
-  [32.0, `\n<span class="ok">✓ Chaves salvas em .env.</span>\n\nTestando a API da Shopee (1 consulta)...\n`],
-  [34.0, `<span class="ok">  ✓ API funcionando! Exemplo de resultado (2 itens):</span>\n<span class="dim">    • Fone de Ouvido Bluetooth (exemplo) — R$ 59,90\n    • Garrafa Térmica Inox 1L (exemplo) — R$ 49,90</span>\n`],
-  [35.6, "\nConfigurar o bot do Telegram agora? (opcional, gratuito) [s/N]: "], [36.8, "n", true], [37.2, "\n"],
-  [37.6, "\nEnviar estas chaves para os Secrets do repositório no GitHub (para rodar sozinho 3x/dia)? [S/n]: "], [39.0, "s", true], [39.4, "\n"],
-  [39.9, `<span class="ok">  ✓ SHOPEE_APP_ID\n  ✓ SHOPEE_APP_SECRET</span>\n\n${RULE}\n<span class="ok"> Pronto!</span>\n${RULE}\n`],
+/* Formulário de secret: digitação do nome e valor colado. */
+const TYPE_SPEED = 14; /* caracteres por segundo */
+const typed = (text, t, start) => text.slice(0, Math.max(0, Math.min(text.length, Math.floor((t - start) * TYPE_SPEED))));
+const FORMS = [
+  /* [início, fim, nome, começa a digitar, valor, colado em] */
+  [29, 35.0, "SHOPEE_APP_ID", 31.0, "18300000123", 33.4],
+  [36.4, 39.8, "SHOPEE_APP_SECRET", 36.8, "••••••••••••••••••••", 38.6],
 ];
-const TYPE_SPEED = 14; /* caracteres por segundo nas respostas digitadas */
-
-function renderTerminal(t) {
-  let html = "";
-  for (const [start, text, typed] of TERM) {
-    if (t < start) break;
-    if (typed) {
-      const n = Math.min(text.length, Math.floor((t - start) * TYPE_SPEED));
-      html += `<span class="in">${text.slice(0, n)}</span>`;
-    } else {
-      html += text;
-    }
-  }
-  const blink = Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : "";
-  $("term-text").innerHTML = html + blink;
-  /* Rola para o fim quando o texto passa da altura do terminal. */
-  const pre = $("term-text");
-  pre.style.transform = `translateY(${-Math.max(0, pre.scrollHeight - $("term-body").clientHeight)}px)`;
-}
 
 /* Cursor: pontos [instante, x, y]; cliques: instantes. */
 /* Pontos [instante, alvo]: o alvo é o id de um elemento (o cursor vai ao centro dele) ou [x, y]. */
 const CURSOR = [
   [5.2, [760, 640]], [6.6, "nav-api"], [8.4, "nav-api"], [9.6, "copy-id"], [11.0, "copy-id"], [12.0, "copy-secret"], [13.6, "copy-secret"], [15.4, "copy-secret"],
-  [16.4, [760, 640]], [17.8, "bat"], [21.6, "bat"],
-  [43.4, [760, 640]], [44.8, "tab-actions"], [46.2, "tab-actions"], [47.4, "wf"], [48.6, "wf"], [49.8, "run-btn"], [51.0, "run-btn"], [52.0, "run-green"], [56.0, "run-green"],
+  [16.4, [760, 640]], [17.8, "tab-settings"], [18.8, "tab-settings"], [19.8, "side-secrets"], [20.8, "side-secrets"], [21.6, "side-actions"], [22.6, "side-actions"], [23.8, "new-secret"], [28.6, "new-secret"],
+  [29.4, "new-secret"], [30.4, "f-name"], [32.2, "f-name"], [33.0, "f-value"], [33.6, "f-value"], [34.4, "add-secret"], [35.6, "add-secret"], [36.0, "new-secret-2"],
+  [36.4, "f-name"], [38.0, "f-name"], [38.4, "f-value"], [38.8, "f-value"], [39.4, "add-secret"], [43.6, "add-secret"],
+  [44.4, [760, 640]], [45.8, "tab-actions"], [47.2, "tab-actions"], [48.4, "wf"], [49.6, "wf"], [50.8, "run-btn"], [52.0, "run-btn"], [53.0, "run-green"], [57.0, "run-green"],
 ];
 const pointCache = new Map();
 function point(target) {
@@ -265,8 +280,8 @@ function point(target) {
   }
   return pointCache.get(target);
 }
-const CLICKS = [7.0, 10.4, 12.6, 18.6, 19.1, 45.4, 48.0, 50.4, 52.6];
-const CURSOR_ON = [[5.2, 16], [16.4, 22.5], [43.4, 56.5]];
+const CLICKS = [7.0, 10.4, 12.6, 18.4, 20.4, 22.2, 24.4, 30.6, 33.2, 34.8, 36.1, 36.5, 38.5, 39.6, 46.4, 49.0, 51.4, 53.6];
+const CURSOR_ON = [[5.2, 16], [16.4, 29], [29.4, 44], [44.4, 57.5]];
 
 function renderCursor(t) {
   const on = CURSOR_ON.some(([a, b]) => t >= a && t < b);
@@ -314,16 +329,31 @@ function render(t) {
   $("copy-secret").textContent = t >= 12.6 ? "✓ Copiado" : "Copiar";
   $("copy-secret").classList.toggle("done", t >= 12.6);
 
-  /* Cena 3: terminal. */
-  renderTerminal(t);
+  /* Cena 2: Settings → Secrets and variables → Actions. */
+  const settings = t >= 18.4;
+  $("tab-settings").classList.toggle("on", settings);
+  $("s2-code").classList.toggle("on", !settings);
+  $("s2-url").textContent = t >= 22.2 ? "github.com/seu-usuario/quartil/settings/secrets/actions" : settings ? "github.com/seu-usuario/quartil/settings" : "github.com/seu-usuario/quartil";
+  $("side-general").classList.toggle("on", settings && t < 22.2);
+  $("side-actions").style.opacity = t >= 20.4 ? 1 : 0;
+  $("side-actions").classList.toggle("on", t >= 22.2);
+  $("s2-repo").style.opacity = settings ? 0 : 1;
+  $("s2-general").style.opacity = settings && t < 22.2 ? 1 : 0;
+  $("s2-secrets").style.opacity = t >= 22.2 ? 1 : 0;
 
-  /* Cena 4: GitHub. */
-  $("pop").style.opacity = t >= 50.4 && t < 52.8 ? 1 : 0;
-  $("run-row").style.opacity = seg(t, 52.8, 53.2);
-  const done = t >= 55.0;
-  $("run-state").classList.toggle("done", done);
-  $("run-state").style.transform = done ? "none" : `rotate(${t * 360}deg)`;
-  $("run-time").textContent = done ? "concluído em 1 min" : "em andamento…";
+  /* Cena 3: dois formulários "New secret" e a lista. */
+  const form = FORMS.find(([a, b]) => t >= a && t < b);
+  $("s3-form").style.opacity = form ? 1 : 0;
+  $("s3-list").style.opacity = form ? 0 : 1;
+  $("s3-url").textContent = `github.com/seu-usuario/quartil/settings/secrets/actions${form ? "/new" : ""}`;
+  if (form) {
+    const [, , name, typeAt, value, pasteAt] = form;
+    $("f-name").textContent = typed(name, t, typeAt);
+    $("f-value").textContent = t >= pasteAt ? value : "";
+    $("f-name").classList.toggle("focus", t >= typeAt - .4 && t < pasteAt - .4);
+    $("f-value").classList.toggle("focus", t >= pasteAt - .4);
+  }
+  $("row-secret").style.display = t >= 39.8 ? "flex" : "none";
 
   renderCursor(t);
 }

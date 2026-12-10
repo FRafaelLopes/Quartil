@@ -139,6 +139,7 @@
     const waitingForKey = state.products.length === 0;
     el.setup.hidden = !waitingForKey;
     document.body.classList.toggle("is-setup", waitingForKey);
+    if (waitingForKey) linkSecretsPage();
     renderCategoryOptions();
     renderCategoryNav();
     renderBandChips();
@@ -1019,6 +1020,14 @@
     const first = location.pathname.split("/").filter(Boolean)[0];
     const repo = first && !first.includes(".") ? `${owner}/${first}` : `${owner}/${host}`;
     return REPO_PATTERN.test(repo) ? repo : "";
+  }
+
+  /* No site da própria cópia, o aviso de chave leva direto à página de Secrets do repositório. */
+  function linkSecretsPage() {
+    const repo = siteRepository();
+    if (!repo) return;
+    $("#setup-secrets-link").href = `https://github.com/${repo}/settings/secrets/actions/new`;
+    $("#setup-secrets-hint").hidden = false;
   }
 
   async function latestRelease() {

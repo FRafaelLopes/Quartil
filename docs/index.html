@@ -95,11 +95,15 @@
         <p>O Quartil busca as ofertas pela <strong>API oficial do Shopee Afiliados</strong>, que é gratuita e fica na sua conta de afiliado. Sem essa chave, ele não consegue iniciar a busca de produtos.</p>
         <ol class="setup__steps">
           <li>Peça acesso à <strong>Open API</strong> no painel do Shopee Afiliados e aguarde a aprovação.</li>
-          <li>Guarde o <strong>AppID</strong> e o <strong>Secret</strong> no seu repositório do GitHub. Há dois jeitos:
+          <li>Guarde o <strong>AppID</strong> e o <strong>Secret</strong> no seu repositório do GitHub. <strong>Não precisa baixar nada:</strong>
             <ul class="setup__ways">
-              <li><strong>Sem baixar nada:</strong> no site do GitHub, abra <em>Settings → Secrets and variables → Actions → New repository secret</em> e crie <code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code>.</li>
-              <li><strong>Com o assistente, que testa a chave antes:</strong> precisa do Quartil baixado no computador e do Python. Na pasta do Quartil, dê dois cliques no <code>configurar.bat</code> e cole os dois.</li>
+              <li>No site do GitHub, abra <em>Settings → Secrets and variables → Actions → New repository secret</em><span id="setup-secrets-hint" hidden> (ou <a id="setup-secrets-link" href="#" target="_blank" rel="noopener">abra direto a página do seu repositório</a>)</span>.</li>
+              <li>Crie um secret chamado <code>SHOPEE_APP_ID</code> com o AppID e outro chamado <code>SHOPEE_APP_SECRET</code> com o Secret.</li>
             </ul>
+            <details class="setup__optional">
+              <summary>Opcional: testar a chave antes, no computador</summary>
+              <p>Precisa do Python instalado. No GitHub do Quartil, clique em <em>Code → Download ZIP</em>, extraia a pasta e dê dois cliques no <code>configurar.bat</code>. O assistente testa a chave, pergunta o nome do seu repositório (por exemplo, <code>seu-usuario/quartil</code>) e envia as chaves para os Secrets se você tiver o GitHub CLI conectado. Se não tiver, ele abre a página certa para você colar.</p>
+            </details>
           </li>
           <li>Na aba <strong>Actions</strong>, rode <em>Atualizar ofertas</em>. Depois disso, as ofertas se atualizam sozinhas 3 vezes por dia.</li>
         </ol>
@@ -117,7 +121,7 @@
           <source src="assets/video/chave-api.webm" type="video/webm">
           <a href="assets/video/chave-api.mp4">Baixar o vídeo (MP4)</a>
         </video>
-        <figcaption id="setup-video-caption">Vídeo de 1 minuto, sem som, mostrando estes passos. As telas são ilustrações.</figcaption>
+        <figcaption id="setup-video-caption">Vídeo de pouco mais de 1 minuto, sem som, mostrando estes passos. As telas são ilustrações.</figcaption>
       </figure>
     </section>
 

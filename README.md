@@ -48,28 +48,38 @@ O Quartil usa a **Shopee Affiliate Open API**, a API oficial e **gratuita** que 
 
 ## Instalação
 
-Pré-requisitos gratuitos: [Python 3.11+](https://www.python.org/downloads/) e [Git](https://git-scm.com/downloads).
+Não precisa baixar nada nem instalar programas: tudo é feito no site do GitHub.
 
-1. Faça um **fork** deste repositório e clone o seu fork.
-2. Rode o assistente, que pede as suas chaves, testa a API e (opcional) envia tudo para o GitHub:
-   - **Windows:** dois cliques em `configurar.bat`
-   - **Linux/macOS:** `pip install -r requirements.txt && python configurar.py`
-3. No GitHub, ative estas configurações:
+1. Faça um **fork** deste repositório (botão *Fork*, no topo da página).
+2. No seu fork, cadastre as chaves em **Settings → Secrets and variables → Actions → New repository secret**, um secret para cada nome:
+   - `SHOPEE_APP_ID`: o AppID da aba *Open API* do painel do Shopee Afiliados;
+   - `SHOPEE_APP_SECRET`: o Secret da mesma aba;
+   - `SHOPEE_AFFILIATE_TAG` (opcional): o seu ID de afiliado;
+   - `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` (opcionais): para postar no [Telegram](#telegram-opcional).
+3. Ative estas configurações:
    - **Aba Actions:** clique em *I understand my workflows, go ahead and enable them* (forks começam com as automações desligadas).
    - **Settings → Actions → General → Workflow permissions:** *Read and write*.
    - **Settings → Pages:** branch `main`, pasta `/docs`.
+4. Na aba **Actions**, abra *Atualizar ofertas* e clique em **Run workflow**. Depois disso, a busca roda sozinha 3 vezes por dia.
 
-Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/` e é atualizada sozinha.
+Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/`.
 
-**Vídeo:** o aviso de "falta a chave" da vitrine traz um [vídeo de 1 minuto](docs/assets/video/chave-api.mp4) com esse passo a passo (telas ilustrativas).
+**Vídeo:** o aviso de "falta a chave" da vitrine traz um [vídeo de pouco mais de 1 minuto](docs/assets/video/chave-api.mp4) com esse passo a passo (telas ilustrativas).
 
-**Precisa baixar o Quartil?** Não é obrigatório. Dá para cadastrar a chave direto no site do GitHub (veja o quadro abaixo), sem baixar nada. Baixar só é preciso para usar o assistente `configurar.bat`, que testa a chave antes de guardá-la.
+**Onde fica a chave:** ela não é colocada no site. A vitrine é pública, e tudo o que está nela pode ser visto por qualquer visitante. A chave fica nos *Secrets* do repositório, um cofre que só a busca automática consegue ler. É uma configuração feita uma vez só.
 
-**Onde fica a chave:** ela não é colocada no site. A vitrine é pública, e tudo o que está nela pode ser visto por qualquer visitante. A chave fica no arquivo `.env` do seu computador (que nunca vai para o GitHub) e nos *Secrets* do repositório, um cofre que só a busca automática consegue ler. É uma configuração feita uma vez só.
+### Opcional: testar a chave antes, no computador
+
+O assistente `configurar.bat` confere se a chave funciona antes de você guardá-la. Para usá-lo, é preciso ter o Quartil no computador e o [Python 3.11+](https://www.python.org/downloads/) instalado:
+
+1. No GitHub do Quartil (ou do seu fork), clique em **Code → Download ZIP** e extraia a pasta. Quem usa Git também pode clonar o fork.
+2. Na pasta extraída:
+   - **Windows:** dois cliques em `configurar.bat`;
+   - **Linux/macOS:** `pip install -r requirements.txt && python configurar.py`.
+3. Cole o AppID e o Secret. O assistente testa a API, guarda as chaves no arquivo `.env` (que nunca vai para o GitHub) e pergunta o nome do seu repositório, por exemplo `seu-usuario/quartil` (se a pasta veio de um clone, ele já sabe).
+4. Para os Secrets: se o [GitHub CLI](https://cli.github.com) (grátis) estiver conectado com `gh auth login`, o assistente envia as chaves sozinho. Se não estiver, ele mostra os nomes a criar e abre a página de Secrets do seu repositório para você colar.
 
 **Atalho na área de trabalho:** abra a vitrine no Chrome ou no Edge e clique em **Instalar app**, no topo da página. O Quartil ganha um ícone e abre numa janela própria, como um programa. No celular Android funciona igual; no iPhone, use Compartilhar → *Adicionar à Tela de Início*.
-
-> Se não usou o assistente para enviar as chaves, cadastre-as em **Settings → Secrets and variables → Actions**: `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET`, `SHOPEE_AFFILIATE_TAG` e, se quiser o Telegram, `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
 
 ## O que ele faz
 

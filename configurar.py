@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -153,23 +154,77 @@ def test_telegram(token: str, chat_id: str) -> bool:
 # ---------------------------------------------------------------------------
 # GitHub Secrets (opcional, via GitHub CLI gratuito)
 # ---------------------------------------------------------------------------
-def github_ready() -> bool:
+REPO_PATTERN = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}"
+GH_CLI_URL = "https://cli.github.com"
+
+
+def repo_from_git() -> str:
+    """Repositório (dono/nome) de onde esta pasta foi clonada; vazio se veio em ZIP ou sem Git."""
+    if not shutil.which("git"):
+        return ""
+    result = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True, cwd=BASE_DIR)
+    if result.returncode != 0:
+        return ""
+    match = re.search(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$", result.stdout.strip())
+    return match.group(1) if match and re.fullmatch(REPO_PATTERN, match.group(1)) else ""
+
+
+def gh_logged_in() -> bool:
     if not shutil.which("gh"):
         return False
-    status = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
-    remote = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True, cwd=BASE_DIR)
-    return status.returncode == 0 and remote.returncode == 0
+    return subprocess.run(["gh", "auth", "status"], capture_output=True, text=True).returncode == 0
 
 
-def push_github_secrets(values: dict[str, str]) -> None:
+def secrets_url(repo: str) -> str:
+    return f"https://github.com/{repo}/settings/secrets/actions/new"
+
+
+def push_github_secrets(values: dict[str, str], repo: str) -> bool:
+    ok = True
     for name, value in values.items():
         if not value:
             continue
         # O valor vai pela entrada padrão: nunca aparece na linha de comando nem no histórico do terminal.
-        result = subprocess.run(["gh", "secret", "set", name], input=value, text=True,
+        result = subprocess.run(["gh", "secret", "set", name, "--repo", repo], input=value, text=True,
                                 capture_output=True, cwd=BASE_DIR)
+        ok = ok and result.returncode == 0
         print(f"  {'✓' if result.returncode == 0 else '✗'} {name}"
               + ("" if result.returncode == 0 else f": {result.stderr.strip()[:200]}"))
+    return ok
+
+
+def setup_github(values: dict[str, str], api_ok: bool, saved_repo: str = "") -> None:
+    """Guarda as chaves nos Secrets do repositório: sozinho (GitHub CLI) ou mostrando a página certa."""
+    repo = repo_from_git()
+    if not repo:
+        print("\nPara a busca rodar sozinha, as chaves também precisam ficar no seu repositório do GitHub.\n"
+              "Esta pasta não veio do Git (por exemplo, foi baixada em ZIP), então diga qual é o repositório.")
+        repo = ask("Seu repositório no GitHub (ex.: seu-usuario/quartil; Enter para pular)", saved_repo,
+                   pattern=REPO_PATTERN, required=False, hint="Use o formato dono/nome, como aparece no endereço do GitHub.")
+        if repo:
+            write_env(ENV_PATH, {"GITHUB_REPO": repo})
+
+    if repo and gh_logged_in():
+        if confirm(f"\nEnviar estas chaves para os Secrets de {repo} (para rodar sozinho 3x/dia)?", default=api_ok):
+            if push_github_secrets(values, repo):
+                return
+
+    names = [name for name, value in values.items() if value]
+    print("\nCadastre as chaves nos Secrets do GitHub (é feito uma vez só):")
+    if repo:
+        print(f"  1. Abra: {secrets_url(repo)}")
+    else:
+        print("  1. No seu repositório: Settings → Secrets and variables → Actions → New repository secret")
+    print("  2. Crie um secret para cada nome abaixo. Em Secret, cole o mesmo valor que você colou aqui:")
+    for name in names:
+        print(f"       • {name}")
+    if not shutil.which("gh"):
+        print(f"  Dica: com o GitHub CLI (grátis, {GH_CLI_URL}) conectado por 'gh auth login',\n"
+              "  este assistente envia as chaves sozinho na próxima vez.")
+    elif not gh_logged_in():
+        print("  Dica: rode 'gh auth login' uma vez e este assistente envia as chaves sozinho na próxima vez.")
+    if repo and confirm("Abrir essa página no navegador agora?", default=True):
+        webbrowser.open(secrets_url(repo))
 
 
 # ---------------------------------------------------------------------------
@@ -220,14 +275,8 @@ def run_wizard() -> int:
         write_env(ENV_PATH, telegram)
         test_telegram(token, chat)
 
-    if github_ready():
-        if confirm("\nEnviar estas chaves para os Secrets do repositório no GitHub (para rodar sozinho 3x/dia)?",
-                   default=api_ok):
-            push_github_secrets({"SHOPEE_APP_ID": app_id, "SHOPEE_APP_SECRET": secret,
-                                 "SHOPEE_AFFILIATE_TAG": tag, **telegram})
-    else:
-        print("\nPara rodar sozinho no GitHub, cadastre as mesmas chaves em:\n"
-              "  Settings → Secrets and variables → Actions → New repository secret")
+    setup_github({"SHOPEE_APP_ID": app_id, "SHOPEE_APP_SECRET": secret, "SHOPEE_AFFILIATE_TAG": tag, **telegram},
+                 api_ok, env.get("GITHUB_REPO", ""))
 
     print("\n" + "=" * 66)
     if api_ok:
