@@ -117,3 +117,15 @@ def test_compact_json_roundtrip_and_size():
     assert len(text) < len(json.dumps(payload, ensure_ascii=False, indent=1))
     assert text.count("\n") == 30 + 6  # um produto por linha + 6 de estrutura
     assert "ção" in text
+
+
+def test_payload_and_category_pages_record_source_repository(settings, mk, monkeypatch):
+    """Um fork novo herda estes arquivos: o repositório de origem deixa a vitrine dele esconder as ofertas."""
+    monkeypatch.setenv("GITHUB_REPOSITORY", "maria/quartil")
+    assert _run(monkeypatch, [mk(i, "pet", preco=10.0 + i) for i in range(12)]) == 0
+    data = json.loads(settings.output_path.read_text(encoding="utf-8"))
+    assert data["repo"] == "maria/quartil"
+    docs = settings.output_path.parent.parent
+    for page in (docs / "categoria" / "index.html", docs / "categoria" / "pet" / "index.html"):
+        text = page.read_text(encoding="utf-8")
+        assert '<body data-repo="maria/quartil">' in text and "origem.js" in text

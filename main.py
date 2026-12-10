@@ -163,6 +163,9 @@ def build_payload(
     ordered = sorted(products, key=lambda p: (p.categoria, p.relevancia or 10**9, -p.vendas))
     return {
         "projeto": PROJECT_NAME,
+        # Repositório que gerou os dados: um fork novo herda este arquivo, e a vitrine
+        # dele não deve mostrar ofertas (nem links de afiliado) de outro repositório.
+        "repo": os.environ.get("GITHUB_REPOSITORY", ""),
         "tagline": PROJECT_TAGLINE,
         "versao_schema": SCHEMA_VERSION,
         "gerado_em": now.isoformat(),

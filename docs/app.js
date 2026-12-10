@@ -114,7 +114,17 @@
     }
   }
 
+  /* Um fork novo herda as ofertas do repositório original, com os links de afiliado de lá.
+     Até a primeira busca do próprio fork, a vitrine dele fica vazia e mostra o aviso de configuração. */
+  function isForeignData(dataRepo) {
+    const repo = siteRepository();
+    return Boolean(repo && dataRepo && String(dataRepo).toLowerCase() !== repo.toLowerCase());
+  }
+
   function init(data) {
+    if (!DEMO && isForeignData(data.repo)) {
+      data = { ...data, produtos: [], categorias: [], total_produtos: 0, gerado_em: null, gerado_em_local: null, fonte: null };
+    }
     state.bands = Array.isArray(data.faixas) && data.faixas.length ? data.faixas : DEFAULT_BANDS;
     state.categories = Array.isArray(data.categorias) ? data.categorias : [];
     state.percentis = Array.isArray(data.percentis) ? data.percentis : [];

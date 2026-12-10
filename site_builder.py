@@ -43,9 +43,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
   <link rel="stylesheet" href="{root}style.css">
   <script src="{root}brilho.js" defer></script>
+  <script src="{root}origem.js" defer></script>
   {jsonld}
 </head>
-<body>
+<body data-repo="{repo}">
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="brand" href="{root}">
@@ -146,6 +147,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
 
     updated = _format_updated(payload.get("gerado_em_local") or payload.get("gerado_em"))
     site = settings.site_url
+    repo = esc(str(payload.get("repo") or ""), quote=True)
     by_category: dict[str, list[Product]] = {}
     for product in products:
         by_category.setdefault(product.categoria, []).append(product)
@@ -169,7 +171,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         page = PAGE_TEMPLATE.format(
             title=esc(title), description=esc(description, quote=True),
             canonical=f'<link rel="canonical" href="{esc(site)}/categoria/{slug}/">' if site else "",
-            jsonld=_jsonld(items, name), root="../../", project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
+            jsonld=_jsonld(items, name), root="../../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
             updated=updated, crumb=f" › {esc(name)}", heading=f"Ofertas de {esc(name)}", lead=lead,
             body='<section class="grid">' + "".join(_card(p) for p in items) + "</section>",
         )
@@ -187,7 +189,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         title=esc(f"Categorias | {PROJECT_NAME}"),
         description=esc("Mais vendidos da Shopee por categoria, com preço comparado dentro de cada categoria.", quote=True),
         canonical=f'<link rel="canonical" href="{esc(site)}/categoria/">' if site else "",
-        jsonld="", root="../", project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE), updated=updated,
+        jsonld="", root="../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE), updated=updated,
         crumb="", heading="Categorias", lead="Escolha uma categoria para ver os melhores achados entre os mais vendidos.",
         body='<ul class="category-list">' + ("".join(index_rows) or
               "<li>As categorias aparecem aqui depois da primeira coleta de ofertas.</li>") + "</ul>",
