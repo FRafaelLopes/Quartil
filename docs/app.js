@@ -1218,6 +1218,27 @@
   }
 
   /* ------------------------------------------------------- demonstração */
+  /* Zoom da foto na tela do produto: com o mouse em cima, a foto amplia e segue o ponteiro,
+     como nas lojas online. Só com mouse ou caneta; no toque, nada muda. */
+  function setupPdpZoom() {
+    const media = $("#pdp-media");
+    const img = $("#pdp-img");
+    if (!media || !img || !window.matchMedia("(any-hover: hover)").matches) return;
+    const move = (event) => {
+      if (event.pointerType === "touch") return;
+      const rect = media.getBoundingClientRect();
+      const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
+      img.style.transformOrigin = `${x}% ${y}%`;
+      media.classList.add("is-zoom");
+    };
+    const leave = () => media.classList.remove("is-zoom");
+    media.addEventListener("pointerenter", move);
+    media.addEventListener("pointermove", move);
+    media.addEventListener("pointerleave", leave);
+    $("#pdp").addEventListener("close", leave);
+  }
+
   function setupDemo() {
     if (!DEMO) return;
     document.body.classList.add("is-demo");
@@ -1244,5 +1265,6 @@
 
   setupDemo();
   setupInstall();
+  setupPdpZoom();
   load();
 })();

@@ -615,7 +615,12 @@ body:has(.pdp[open]) { overflow: hidden; }
 .pdp__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; padding: 24px; }
 .pdp__media { position: relative; display: block; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
 .pdp__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
-.pdp__media:hover img { transform: scale(1.03); }
+/* Zoom da foto (app.js: setupPdpZoom): amplia 2x no ponto do mouse. */
+@media (any-hover: hover) {
+  .pdp__media { cursor: zoom-in; }
+  .pdp__media img { transition: transform .2s ease-out; }
+  .pdp__media.is-zoom img { transform: scale(2); }
+}
 .pdp__info { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 4px; }
 .pdp__crumb { margin: 0; padding-right: 48px; font-size: .78rem; color: var(--muted); }
 .pdp__title { margin: 0; font-size: 1.28rem; line-height: 1.32; font-weight: 600; letter-spacing: -.015em; }
