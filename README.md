@@ -66,6 +66,8 @@ Pronto. A vitrine fica em `https://SEU-USUARIO.github.io/quartil/`.
 
 **Vídeo:** o aviso de "falta a chave" da vitrine traz um [vídeo de pouco mais de 1 minuto](docs/assets/video/chave-api.mp4) com esse passo a passo (telas ilustrativas).
 
+**Deu algo errado?** Enquanto não houver ofertas, o aviso da vitrine mostra a situação da última busca: se ela ainda não rodou, se não achou as chaves, se a Shopee recusou a chave ou se a sua conta ainda aguarda o acesso à Open API. No site do seu fork, ele também traz links diretos para as páginas de Secrets, Actions e permissões do seu repositório.
+
 **Onde fica a chave:** ela não é colocada no site. A vitrine é pública, e tudo o que está nela pode ser visto por qualquer visitante. A chave fica nos *Secrets* do repositório, um cofre que só a busca automática consegue ler. É uma configuração feita uma vez só.
 
 ### Opcional: testar a chave antes, no computador

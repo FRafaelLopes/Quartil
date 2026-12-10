@@ -47,8 +47,12 @@ jobs:
           fi
 
       - name: Checkout
-        if: steps.check.outputs.ready == 'true'
         uses: actions/checkout@v7
+
+      # Registra que faltam as chaves: o aviso da vitrine passa a dizer isso com todas as letras.
+      - name: Registrar falta de chaves
+        if: steps.check.outputs.ready != 'true'
+        run: python3 run_status.py sem_chave
 
       - name: Python 3.11
         if: steps.check.outputs.ready == 'true'
@@ -64,6 +68,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Rodar pipeline
+        id: pipeline
         if: steps.check.outputs.ready == 'true'
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
@@ -77,17 +82,25 @@ jobs:
           if [ "${{ inputs.telegram }}" = "false" ]; then extra="--no-telegram"; fi
           python main.py $extra
 
+      # Também roda quando a busca falha ou faltam chaves, mas aí só publica o status.json
+      # (os dados de ofertas nunca são publicados pela metade).
       - name: Commit dos dados atualizados
-        if: steps.check.outputs.ready == 'true'
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs data
+          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then
+            git add docs data
+            message="chore(dados): ofertas atualizadas"
+          else
+            git add docs/data/status.json 2>/dev/null || true
+            message="chore(dados): situação da busca"
+          fi
           if git diff --staged --quiet; then
             echo "Nada mudou; sem commit."
             exit 0
           fi
-          git commit -m "chore(dados): ofertas atualizadas $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git commit -m "$message $(date -u +'%Y-%m-%d %H:%M') UTC"
           for attempt in 1 2 3; do
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             echo "Push falhou (tentativa $attempt); tentando de novo..."

@@ -37,6 +37,7 @@ from alerts import load_alerts
 from classifier import classify_products
 from history import PriceHistory
 from models import Product
+from run_status import record as record_status, state_from_api_error
 from scoring import score_products
 from shopee_api import ShopeeAPIError
 from site_builder import build_site
@@ -241,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("O Quartil precisa da Shopee Affiliate Open API (gratuita, na sua conta do Shopee Afiliados).")
         log.error("Configure as chaves com: configurar.bat (Windows) ou python configurar.py")
         log.error("Ainda sem acesso? Solicite em %s → Open API e aguarde a aprovação.", "https://affiliate.shopee.com.br")
+        record_status("sem_chave", settings.output_path)
         return 1
 
     previous = load_previous(settings.output_path)
@@ -251,14 +253,17 @@ def main(argv: list[str] | None = None) -> int:
         if exc.hint:
             log.error("Como resolver: %s", exc.hint)
         log.error("O JSON publicado NÃO foi alterado.")
+        record_status(state_from_api_error(exc), settings.output_path)
         return 1
     except Exception as exc:  # noqa: BLE001 - falha inesperada não pode publicar dados pela metade
         log.exception("Falha inesperada na coleta (%s). O JSON publicado NÃO foi alterado.", exc)
+        record_status("erro", settings.output_path)
         return 1
     products = dedupe(products)
     fresh = len(products)
     if fresh == 0:
         log.error("Nenhum produto coletado. O JSON publicado NÃO foi alterado.")
+        record_status("sem_produtos", settings.output_path)
         return 1
 
     products, carried = carry_over(products, previous, categories)
@@ -288,6 +293,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     write_json_atomic(settings.output_path, payload)
+    record_status("ok", settings.output_path)
     history.record(products)
     history.save()
     exported = history.export_for_site(products, settings.output_path.parent / "historico")

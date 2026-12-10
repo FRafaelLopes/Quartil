@@ -93,11 +93,15 @@
       <div class="setup__body">
         <h2 id="setup-title">Falta a chave da API para começar a busca</h2>
         <p>O Quartil busca as ofertas pela <strong>API oficial do Shopee Afiliados</strong>, que é gratuita e fica na sua conta de afiliado. Sem essa chave, ele não consegue iniciar a busca de produtos.</p>
+        <div class="setup__status" id="setup-status" role="status" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor"/></svg>
+          <p><strong id="setup-status-title"></strong> <span id="setup-status-text"></span></p>
+        </div>
         <ol class="setup__steps">
           <li>Peça acesso à <strong>Open API</strong> no painel do Shopee Afiliados e aguarde a aprovação.</li>
           <li>Guarde o <strong>AppID</strong> e o <strong>Secret</strong> no seu repositório do GitHub. <strong>Não precisa baixar nada:</strong>
             <ul class="setup__ways">
-              <li>No site do GitHub, abra <em>Settings → Secrets and variables → Actions → New repository secret</em><span id="setup-secrets-hint" hidden> (ou <a id="setup-secrets-link" href="#" target="_blank" rel="noopener">abra direto a página do seu repositório</a>)</span>.</li>
+              <li>No site do GitHub, abra <em>Settings → Secrets and variables → Actions → New repository secret</em><span class="setup__repo-link" data-repo-path="settings/secrets/actions/new" hidden> (<a href="#" target="_blank" rel="noopener">abrir a página de Secrets</a>)</span>.</li>
               <li>Crie um secret chamado <code>SHOPEE_APP_ID</code> com o AppID e outro chamado <code>SHOPEE_APP_SECRET</code> com o Secret.</li>
             </ul>
             <details class="setup__optional">
@@ -105,7 +109,13 @@
               <p>Precisa do Python instalado. No GitHub do Quartil, clique em <em>Code → Download ZIP</em>, extraia a pasta e dê dois cliques no <code>configurar.bat</code>. O assistente testa a chave, pergunta o nome do seu repositório (por exemplo, <code>seu-usuario/quartil</code>) e envia as chaves para os Secrets se você tiver o GitHub CLI conectado. Se não tiver, ele abre a página certa para você colar.</p>
             </details>
           </li>
-          <li>Na aba <strong>Actions</strong>, rode <em>Atualizar ofertas</em>. Depois disso, as ofertas se atualizam sozinhas 3 vezes por dia.</li>
+          <li>Ative a busca no seu repositório (só na primeira vez):
+            <ul class="setup__ways">
+              <li>Na aba <strong>Actions</strong>, clique em <em>I understand my workflows, go ahead and enable them</em><span class="setup__repo-link" data-repo-path="actions" hidden> (<a href="#" target="_blank" rel="noopener">abrir a aba Actions</a>)</span>.</li>
+              <li>Em <em>Settings → Actions → General → Workflow permissions</em>, marque <em>Read and write</em> e salve<span class="setup__repo-link" data-repo-path="settings/actions" hidden> (<a href="#" target="_blank" rel="noopener">abrir as permissões</a>)</span>.</li>
+              <li>Em <strong>Actions</strong>, abra <em>Atualizar ofertas</em> e clique em <em>Run workflow</em><span class="setup__repo-link" data-repo-path="actions/workflows/update_deals.yml" hidden> (<a href="#" target="_blank" rel="noopener">abrir Atualizar ofertas</a>)</span>. Depois disso, as ofertas se atualizam sozinhas 3 vezes por dia.</li>
+            </ul>
+          </li>
         </ol>
         <p class="setup__note"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><strong>Por que a chave não é colocada aqui no site?</strong> Esta vitrine é pública: tudo o que fica nela pode ser visto por qualquer visitante. A chave fica guardada nos <em>Secrets</em> do GitHub, um cofre do seu repositório que só a busca automática consegue ler. Você faz isso uma vez só; depois, é só usar a vitrine.</span></p>
         <div class="setup__actions">

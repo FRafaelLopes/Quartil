@@ -25,7 +25,10 @@ def fake_api(settings, monkeypatch):
 
 
 def test_pipeline_completo_com_api_simulada(fake_api, monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "maria/quartil")
+    status_path = fake_api.output_path.parent / "status.json"
     assert main.main(["--no-telegram", "--categories", "pet,beleza"]) == 0
+    assert json.loads(status_path.read_text(encoding="utf-8"))["estado"] == "ok"
 
     data = json.loads(fake_api.output_path.read_text(encoding="utf-8"))
     products = data["produtos"]
@@ -44,3 +47,6 @@ def test_pipeline_completo_com_api_simulada(fake_api, monkeypatch):
     monkeypatch.setenv("SHOPEE_APP_SECRET", "segredo-errado")
     assert main.main(["--no-telegram", "--categories", "pet"]) == 1
     assert hashlib.sha256(fake_api.output_path.read_bytes()).hexdigest() == before
+    status = json.loads(status_path.read_text(encoding="utf-8"))
+    assert status["estado"] == "chave_invalida" and status["repo"] == "maria/quartil"
+    assert fake.SECRET not in status_path.read_text(encoding="utf-8")

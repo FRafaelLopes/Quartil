@@ -139,7 +139,7 @@
     const waitingForKey = state.products.length === 0;
     el.setup.hidden = !waitingForKey;
     document.body.classList.toggle("is-setup", waitingForKey);
-    if (waitingForKey) linkSecretsPage();
+    if (waitingForKey) { linkRepoPages(); showRunStatus(); }
     renderCategoryOptions();
     renderCategoryNav();
     renderBandChips();
@@ -1022,12 +1022,47 @@
     return REPO_PATTERN.test(repo) ? repo : "";
   }
 
-  /* No site da própria cópia, o aviso de chave leva direto à página de Secrets do repositório. */
-  function linkSecretsPage() {
+  /* No site da própria cópia, o aviso de chave leva direto às páginas certas do repositório. */
+  function linkRepoPages() {
     const repo = siteRepository();
     if (!repo) return;
-    $("#setup-secrets-link").href = `https://github.com/${repo}/settings/secrets/actions/new`;
-    $("#setup-secrets-hint").hidden = false;
+    for (const hint of document.querySelectorAll(".setup__repo-link[data-repo-path]")) {
+      hint.querySelector("a").href = `https://github.com/${repo}/${hint.dataset.repoPath}`;
+      hint.hidden = false;
+    }
+  }
+
+  /* Situação da última busca (gravada pelo workflow em data/status.json): diz o que falta. */
+  const RUN_STATUS = {
+    nunca: ["A busca ainda não rodou neste repositório.", "Depois de cadastrar as chaves, siga o passo 3: ative a aba Actions e rode Atualizar ofertas."],
+    sem_chave: ["A busca rodou, mas não encontrou as chaves.", "Confira nos Secrets se os nomes estão exatamente SHOPEE_APP_ID e SHOPEE_APP_SECRET (passo 2)."],
+    chave_invalida: ["A Shopee recusou a chave.", "O AppID ou o Secret não conferem. Copie os dois de novo no painel, sem espaços, e atualize os Secrets (passo 2)."],
+    sem_acesso: ["Sua conta ainda não tem acesso à Open API.", "A chave está cadastrada, mas a Shopee ainda não liberou o acesso. Aguarde a aprovação (passo 1): a busca tenta de novo sozinha."],
+    limite: ["A Shopee limitou as consultas por um tempo.", "Não precisa fazer nada: a próxima busca tenta de novo sozinha."],
+    sem_produtos: ["A busca rodou, mas não trouxe produtos.", "Pode ser algo passageiro na Shopee. Se continuar, veja o registro da execução na aba Actions."],
+    erro: ["A última busca falhou.", "Veja o registro da execução na aba Actions para saber o motivo."],
+  };
+
+  async function showRunStatus() {
+    if (DEMO) return;
+    let status = null;
+    try {
+      const response = await fetch(`data/status.json?t=${Date.now()}`, { cache: "no-store" });
+      if (response.ok) status = await response.json();
+    } catch { /* sem registro: trata como "nunca rodou" */ }
+    const repo = siteRepository();
+    /* Um fork novo herda o status.json do original: só vale o registro deste repositório. */
+    const own = status && typeof status.estado === "string" &&
+      (!repo || String(status.repo || "").toLowerCase() === repo.toLowerCase());
+    const key = own ? status.estado : repo ? "nunca" : "";
+    const message = RUN_STATUS[key];
+    const box = $("#setup-status");
+    if (!message) { box.hidden = true; return; }
+    const since = own && status.desde ? new Date(status.desde) : null;
+    $("#setup-status-title").textContent = message[0];
+    $("#setup-status-text").textContent = message[1] +
+      (since && !Number.isNaN(since.getTime()) ? ` Situação registrada em ${dateTime.format(since)}.` : "");
+    box.hidden = false;
   }
 
   async function latestRelease() {
