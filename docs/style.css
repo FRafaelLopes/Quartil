@@ -289,7 +289,7 @@ a { color: inherit; }
 .setup h2 { margin: 2px 0 8px; font-size: 1.2rem; font-weight: 600; }
 .setup p { margin: 0 0 12px; color: var(--muted); max-width: 720px; }
 .setup p strong { color: var(--text); font-weight: 600; }
-.setup__steps { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; max-width: 760px; }
+.setup__steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; max-width: 760px; }
 .setup__steps li { padding-left: 4px; }
 .setup__ways { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
 .setup__ways li::marker { color: var(--muted); }
@@ -298,7 +298,10 @@ a { color: inherit; }
 .setup__status svg { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
 .setup .setup__status p { margin: 0; font-size: .9rem; color: var(--text); }
 .setup .setup__status strong { font-weight: 600; }
-.setup__optional { margin-top: 8px; font-size: .9rem; }
+.setup .setup__status-time { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.setup .setup__status-time:empty { display: none; }
+.setup__optional { margin: 0 0 8px; font-size: .9rem; }
+.setup .setup__optional + .setup__note { margin-top: 14px; }
 .setup__optional summary { cursor: pointer; color: var(--text); font-weight: 500; width: fit-content; }
 .setup__optional summary:focus-visible { outline: 2px solid var(--focus, var(--action)); outline-offset: 2px; border-radius: var(--radius-sm); }
 .setup__optional p { margin: 6px 0 0; font-size: .88rem; }
