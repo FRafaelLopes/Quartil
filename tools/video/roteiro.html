@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Quartil · vídeo: como colocar a chave da API</title>
+<!--
+  Roteiro animado do vídeo "Como colocar a chave da API".
+  Não toca sozinho: gravar.py chama render(t) para cada quadro e grava o vídeo.
+  Para conferir no navegador, abra com ?play e ele roda em tempo real.
+  Todas as telas são ILUSTRAÇÕES (sem logos nem cores de terceiros); os dados são fictícios.
+-->
+<style>
+@font-face { font-family: "Plex"; src: url("../../docs/assets/fonts/plex-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex"; src: url("../../docs/assets/fonts/plex-sans-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Plex"; src: url("../../docs/assets/fonts/plex-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Plex"; src: url("../../docs/assets/fonts/plex-sans-700.woff2") format("woff2"); font-weight: 700; }
+:root { --ink: #131217; --ink-2: #1c1b21; --accent: #5b3fd9; --accent-soft: #efecfb; --bg: #f6f6f4; --text: #18171c; --muted: #64626c; --border: #e4e2dd; --ok: #1f7a4f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--bg); font-family: "Plex", system-ui, sans-serif; color: var(--text); }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.center { display: grid; place-items: center; text-align: center; }
+
+/* Abertura e fim */
+.title-card { background: var(--ink-2); color: #fff; }
+.title-card .mark { width: 84px; height: 84px; margin: 0 auto 22px; }
+.title-card h1 { font-size: 44px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 12px; }
+.title-card p { font-size: 22px; color: #c9c7d1; margin: 0; }
+.title-card small { display: block; margin-top: 26px; font-size: 15px; color: #8f8d98; }
+.end-card h2 { font-size: 36px; font-weight: 600; margin: 18px 0 10px; letter-spacing: -.015em; }
+.end-card p { font-size: 21px; color: #c9c7d1; margin: 0; max-width: 820px; line-height: 1.45; }
+.lock { width: 64px; height: 64px; margin: 0 auto; color: #a593f2; }
+
+/* Janela genérica */
+.window { position: absolute; left: 90px; top: 48px; width: 1100px; height: 520px; background: #fff; border: 1px solid #d9d7d1; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(18,17,23,.16); }
+.chrome { height: 42px; background: #eeedea; border-bottom: 1px solid #dddbd5; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+.dots { display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #cfcdc7; display: block; }
+.url { flex: 1; max-width: 560px; height: 26px; border-radius: 6px; background: #fff; border: 1px solid #dddbd5; font-size: 13px; color: #55535c; display: flex; align-items: center; padding: 0 10px; }
+.tag-illus { position: absolute; right: 14px; top: 9px; font-size: 12px; color: #7a7882; background: #fff; border: 1px solid #dddbd5; border-radius: 5px; padding: 3px 8px; }
+
+/* Painel do afiliado (ilustração) */
+.panel { display: grid; grid-template-columns: 220px 1fr; height: calc(100% - 42px); }
+.panel nav { background: #f7f6f3; border-right: 1px solid var(--border); padding: 22px 14px; display: grid; align-content: start; gap: 4px; }
+.panel nav b { font-size: 15px; font-weight: 600; padding: 0 10px 14px; }
+.panel nav span { font-size: 15px; padding: 9px 10px; border-radius: 6px; color: #4a4852; }
+.panel nav span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.panel main { padding: 34px 40px; }
+.panel h3 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+.panel .status { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ok); font-weight: 600; background: #e8f4ee; padding: 4px 10px; border-radius: 5px; margin-bottom: 26px; }
+.field { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; max-width: 700px; }
+.field label { font-size: 15px; color: var(--muted); }
+.field code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 18px; letter-spacing: .02em; }
+.copy { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 7px 14px; }
+.copy.done { border-color: var(--ok); color: var(--ok); }
+
+/* Pasta (ilustração) */
+.files { padding: 26px 30px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.file { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 8px; font-size: 14px; color: #3c3a43; text-align: center; }
+.file svg { width: 56px; height: 56px; }
+.file.hl { background: var(--accent-soft); outline: 2px solid var(--accent); }
+
+/* Terminal (ilustração) */
+.term { position: absolute; left: 140px; top: 40px; width: 1000px; height: 540px; background: #0f0f13; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
+.term .chrome { background: #1d1c22; border-color: #2a2930; color: #b9b7c2; font-size: 13px; }
+.term .dots i { background: #3a3942; }
+.term-body { position: absolute; top: 42px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.term pre { margin: 0; padding: 18px 24px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 17px; line-height: 1.5; color: #e6e5ea; white-space: pre-wrap; }
+.term .ok { color: #4cb884; } .term .dim { color: #8f8d98; } .term .in { color: #c4b8ff; }
+.caret { display: inline-block; width: 9px; height: 19px; background: #e6e5ea; vertical-align: -3px; }
+
+/* GitHub (ilustração) */
+.gh-top { height: 56px; background: #1f2328; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 16px; }
+.gh-top b { font-weight: 600; }
+.gh-tabs { display: flex; gap: 6px; padding: 0 18px; border-bottom: 1px solid #d1d9e0; background: #f6f8fa; }
+.gh-tabs span { padding: 12px 12px 11px; font-size: 15px; color: #59636e; border-bottom: 2px solid transparent; }
+.gh-tabs span.on { color: #1f2328; font-weight: 600; border-color: #fd8c73; }
+.gh-body { display: grid; grid-template-columns: 240px 1fr; height: calc(100% - 42px - 56px - 44px); }
+.gh-side { border-right: 1px solid #d1d9e0; padding: 18px 14px; display: grid; align-content: start; gap: 2px; font-size: 15px; }
+.gh-side span { padding: 8px 10px; border-radius: 6px; color: #1f2328; }
+.gh-side span.on { background: #eef1f4; font-weight: 600; }
+.gh-main { padding: 22px 26px; position: relative; }
+.gh-main h3 { margin: 0 0 16px; font-size: 22px; font-weight: 600; }
+.gh-banner { display: flex; align-items: center; justify-content: space-between; border: 1px solid #d1d9e0; border-radius: 6px; padding: 12px 14px; font-size: 14px; color: #59636e; background: #f6f8fa; }
+.gh-btn { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid #d1d9e0; background: #f6f8fa; border-radius: 6px; padding: 6px 12px; color: #1f2328; }
+.gh-pop { position: absolute; right: 26px; top: 116px; width: 300px; background: #fff; border: 1px solid #d1d9e0; border-radius: 8px; box-shadow: 0 8px 24px rgba(31,35,40,.15); padding: 14px; font-size: 14px; opacity: 0; }
+.gh-pop p { margin: 0 0 10px; color: #59636e; }
+.gh-green { font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: #1f883d; border: 0; border-radius: 6px; padding: 7px 14px; }
+.gh-run { margin-top: 16px; border: 1px solid #d1d9e0; border-radius: 6px; padding: 14px; display: flex; align-items: center; gap: 12px; font-size: 15px; opacity: 0; }
+.gh-run .state { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #bf8700; border-right-color: transparent; }
+.gh-run .state.done { border: 0; background: #1f883d; position: relative; }
+.gh-run .state.done::after { content: ""; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.gh-run small { color: #59636e; margin-left: auto; }
+
+/* Vitrine */
+.shot { position: absolute; left: 160px; top: 36px; width: 960px; height: 560px; border-radius: 10px; overflow: hidden; border: 1px solid #d9d7d1; box-shadow: 0 18px 50px rgba(18,17,23,.16); background: #fff; }
+.shot img { width: 100%; display: block; }
+
+/* Legenda */
+.caption { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; background: var(--ink-2); color: #fff; display: flex; align-items: center; gap: 20px; padding: 0 60px; opacity: 0; }
+.caption .n { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-size: 22px; font-weight: 600; }
+.caption p { margin: 0; font-size: 24px; line-height: 1.35; }
+.caption p small { display: block; font-size: 16px; color: #b5b3be; margin-top: 2px; }
+
+/* Cursor */
+.cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; z-index: 10; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.click-ring { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; z-index: 9; }
+</style>
+</head>
+<body>
+
+<!-- 0 · Abertura -->
+<section class="scene center title-card" id="s0">
+  <div>
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="28" r="17" fill="none" stroke="#8b5cf6" stroke-width="6"/><path d="M43 41l12 12" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round"/><path d="M21 23h3l3 10h9l3-7H25" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="28" cy="37" r="1.8" fill="#fff"/><circle cx="35" cy="37" r="1.8" fill="#fff"/></svg>
+    <h1>Como colocar a chave da API no Quartil</h1>
+    <p>Leva poucos minutos e é feito uma vez só.</p>
+    <small>As telas deste vídeo são ilustrações e os dados são fictícios. As telas reais podem ser um pouco diferentes.</small>
+  </div>
+</section>
+
+<!-- 1 · Painel do afiliado -->
+<section class="scene" id="s1">
+  <div class="window">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">affiliate.shopee.com.br</div><span class="tag-illus">ilustração</span></div>
+    <div class="panel">
+      <nav><b>Painel do afiliado</b><span>Início</span><span>Links</span><span>Relatórios</span><span class="on" id="nav-api">Open API</span></nav>
+      <main>
+        <h3>Open API</h3>
+        <div class="status">✓ Acesso aprovado</div>
+        <div class="field"><label>AppID</label><code>18300000123</code><button class="copy" id="copy-id">Copiar</button></div>
+        <div class="field"><label>Secret</label><code>••••••••••••••••••••</code><button class="copy" id="copy-secret">Copiar</button></div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Pasta do Quartil -->
+<section class="scene" id="s2">
+  <div class="window">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">Este computador › Documentos › Quartil</div><span class="tag-illus">ilustração</span></div>
+    <div class="files">
+      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>docs</div>
+      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>data</div>
+      <div class="file"><svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#e8c35a"/></svg>tests</div>
+      <div class="file hl" id="bat"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="#2b2a31"/><path d="M14 18l6 5-6 5M23 29h10" stroke="#a593f2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>configurar.bat</div>
+      <div class="file"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z" fill="#d9d7d1"/></svg>README.md</div>
+      <div class="file"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z" fill="#d9d7d1"/></svg>main.py</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Assistente -->
+<section class="scene" id="s3">
+  <div class="term">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><span>configurar.bat</span></div>
+    <div class="term-body" id="term-body"><pre id="term-text"></pre></div>
+  </div>
+</section>
+
+<!-- 4 · GitHub -->
+<section class="scene" id="s4">
+  <div class="window">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">github.com/seu-usuario/quartil/actions</div><span class="tag-illus">ilustração</span></div>
+    <div class="gh-top"><b>seu-usuario / quartil</b></div>
+    <div class="gh-tabs"><span>Code</span><span>Issues</span><span>Pull requests</span><span class="on" id="tab-actions">Actions</span><span>Settings</span></div>
+    <div class="gh-body">
+      <div class="gh-side"><span>All workflows</span><span class="on" id="wf">Atualizar ofertas</span><span>Atualizar Quartil</span><span>Testes</span></div>
+      <div class="gh-main">
+        <h3>Atualizar ofertas</h3>
+        <div class="gh-banner">This workflow has a workflow_dispatch event trigger.<button class="gh-btn" id="run-btn">Run workflow ▾</button></div>
+        <div class="gh-pop" id="pop"><p>Use workflow from<br><b>Branch: main</b></p><button class="gh-green" id="run-green">Run workflow</button></div>
+        <div class="gh-run" id="run-row"><span class="state" id="run-state"></span><b>Atualizar ofertas</b><small id="run-time">agora</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Vitrine -->
+<section class="scene" id="s5">
+  <div class="shot"><img src="../../docs/assets/screenshots/vitrine.png" alt=""></div>
+</section>
+
+<!-- 6 · Fim -->
+<section class="scene center title-card end-card" id="s6">
+  <div>
+    <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <h2>A chave nunca vai no site</h2>
+    <p>Ela fica no seu computador e no cofre do GitHub (Secrets), que só a busca automática consegue ler. A vitrine continua pública e segura.</p>
+  </div>
+</section>
+
+<div class="caption" id="caption"><div class="n" id="cap-n">1</div><p id="cap-text"></p></div>
+<div class="click-ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.6L21 11z" fill="#fff" stroke="#18171c" stroke-width="1.6" stroke-linejoin="round"/></svg>
+
+<script>
+"use strict";
+const DURATION = 68;
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* Cenas: [início, fim]; entram e saem com 0,5 s de fade. */
+const SCENES = { s0: [0, 4.6], s1: [4.6, 16], s2: [16, 22.5], s3: [22.5, 43], s4: [43, 56.5], s5: [56.5, 63], s6: [63, 68] };
+const CAPTIONS = [
+  [4.6, 16, "1", "No painel do Shopee Afiliados, abra <b>Open API</b> e copie o <b>AppID</b> e o <b>Secret</b>.", "Eles aparecem depois que o acesso à Open API é aprovado."],
+  [16, 22.5, "2", "Na pasta do Quartil, no seu computador, dê dois cliques em <b>configurar.bat</b>.", "No Linux ou macOS: python configurar.py"],
+  [22.5, 43, "3", "Cole o AppID e o Secret. O assistente testa a chave e a guarda no GitHub.", "O Secret não aparece enquanto você cola. Nas perguntas, Enter aceita a opção em maiúscula."],
+  [43, 56.5, "4", "No GitHub, abra <b>Actions</b> → <b>Atualizar ofertas</b> → <b>Run workflow</b>.", "Só na primeira vez: depois, a busca roda sozinha 3 vezes por dia."],
+  [56.5, 63, "✓", "Pronto: a vitrine se preenche com as ofertas e o aviso da chave some.", "Imagem com produtos de exemplo."],
+];
+
+/* Terminal: [instante, texto, digitado?]. Texto igual ao do configurar.py. */
+const RULE = "=".repeat(60);
+const TERM = [
+  [23.0, `${RULE}\n QUARTIL · Configuração\n${RULE}\n\n<span class="dim">O Quartil usa a Shopee Affiliate Open API, que é GRATUITA e fica na sua\nprópria conta do Shopee Afiliados.\nAs chaves ficam só no arquivo .env deste computador (ele nunca vai para o Git).</span>\n\n`],
+  [25.0, "AppID: "], [25.6, "18300000123", true], [27.4, "\n"],
+  [27.8, "Secret (não aparece ao digitar): "], [29.6, "\n"],
+  [30.0, "ID de afiliado (número do seu perfil; Enter para pular): "], [31.6, "\n"],
+  [32.0, `\n<span class="ok">✓ Chaves salvas em .env.</span>\n\nTestando a API da Shopee (1 consulta)...\n`],
+  [34.0, `<span class="ok">  ✓ API funcionando! Exemplo de resultado (2 itens):</span>\n<span class="dim">    • Fone de Ouvido Bluetooth (exemplo) — R$ 59,90\n    • Garrafa Térmica Inox 1L (exemplo) — R$ 49,90</span>\n`],
+  [35.6, "\nConfigurar o bot do Telegram agora? (opcional, gratuito) [s/N]: "], [36.8, "n", true], [37.2, "\n"],
+  [37.6, "\nEnviar estas chaves para os Secrets do repositório no GitHub (para rodar sozinho 3x/dia)? [S/n]: "], [39.0, "s", true], [39.4, "\n"],
+  [39.9, `<span class="ok">  ✓ SHOPEE_APP_ID\n  ✓ SHOPEE_APP_SECRET</span>\n\n${RULE}\n<span class="ok"> Pronto!</span>\n${RULE}\n`],
+];
+const TYPE_SPEED = 14; /* caracteres por segundo nas respostas digitadas */
+
+function renderTerminal(t) {
+  let html = "";
+  for (const [start, text, typed] of TERM) {
+    if (t < start) break;
+    if (typed) {
+      const n = Math.min(text.length, Math.floor((t - start) * TYPE_SPEED));
+      html += `<span class="in">${text.slice(0, n)}</span>`;
+    } else {
+      html += text;
+    }
+  }
+  const blink = Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : "";
+  $("term-text").innerHTML = html + blink;
+  /* Rola para o fim quando o texto passa da altura do terminal. */
+  const pre = $("term-text");
+  pre.style.transform = `translateY(${-Math.max(0, pre.scrollHeight - $("term-body").clientHeight)}px)`;
+}
+
+/* Cursor: pontos [instante, x, y]; cliques: instantes. */
+/* Pontos [instante, alvo]: o alvo é o id de um elemento (o cursor vai ao centro dele) ou [x, y]. */
+const CURSOR = [
+  [5.2, [760, 640]], [6.6, "nav-api"], [8.4, "nav-api"], [9.6, "copy-id"], [11.0, "copy-id"], [12.0, "copy-secret"], [13.6, "copy-secret"], [15.4, "copy-secret"],
+  [16.4, [760, 640]], [17.8, "bat"], [21.6, "bat"],
+  [43.4, [760, 640]], [44.8, "tab-actions"], [46.2, "tab-actions"], [47.4, "wf"], [48.6, "wf"], [49.8, "run-btn"], [51.0, "run-btn"], [52.0, "run-green"], [56.0, "run-green"],
+];
+const pointCache = new Map();
+function point(target) {
+  if (Array.isArray(target)) return target;
+  if (!pointCache.has(target)) {
+    const el = $(target);
+    const scene = el.closest(".scene");
+    const saved = scene.style.transform;
+    scene.style.transform = "none";
+    const r = el.getBoundingClientRect();
+    scene.style.transform = saved;
+    pointCache.set(target, [r.left + r.width / 2, r.top + r.height / 2]);
+  }
+  return pointCache.get(target);
+}
+const CLICKS = [7.0, 10.4, 12.6, 18.6, 19.1, 45.4, 48.0, 50.4, 52.6];
+const CURSOR_ON = [[5.2, 16], [16.4, 22.5], [43.4, 56.5]];
+
+function renderCursor(t) {
+  const on = CURSOR_ON.some(([a, b]) => t >= a && t < b);
+  const cursor = $("cursor");
+  cursor.style.opacity = on ? 1 : 0;
+  let [x, y] = point(CURSOR[0][1]);
+  for (let i = 0; i < CURSOR.length - 1; i += 1) {
+    const [ta, pa] = CURSOR[i];
+    const [tb, pb] = CURSOR[i + 1];
+    const [xa, ya] = point(pa);
+    const [xb, yb] = point(pb);
+    if (t >= ta && t <= tb) { const k = seg(t, ta, tb); x = lerp(xa, xb, k); y = lerp(ya, yb, k); break; }
+    if (t > tb) { x = xb; y = yb; }
+  }
+  cursor.style.transform = `translate(${x - 3}px, ${y - 2}px)`;
+  const ring = $("ring");
+  const click = CLICKS.find((c) => t >= c && t < c + .45);
+  ring.style.opacity = on && click !== undefined ? 1 - (t - click) / .45 : 0;
+  ring.style.left = `${x}px`; ring.style.top = `${y}px`;
+  ring.style.transform = click !== undefined ? `scale(${.5 + (t - click) / .45})` : "scale(.5)";
+}
+
+function render(t) {
+  for (const [id, [a, b]] of Object.entries(SCENES)) {
+    const k = Math.min(seg(t, a, a + .5), 1 - seg(t, b - .5, b));
+    const el = $(id);
+    el.style.opacity = id === "s0" && t < .5 ? 1 : k;
+    el.style.transform = `translateY(${(1 - k) * 12}px)`;
+  }
+  const cap = CAPTIONS.find(([a, b]) => t >= a && t < b);
+  const capEl = $("caption");
+  if (cap) {
+    const [a, b, n, text, small] = cap;
+    capEl.style.opacity = Math.min(seg(t, a, a + .4), 1 - seg(t, b - .4, b));
+    $("cap-n").textContent = n;
+    $("cap-text").innerHTML = `${text}<small>${small}</small>`;
+  } else {
+    capEl.style.opacity = 0;
+  }
+
+  /* Cena 1: Open API selecionado; botões viram "Copiado". */
+  $("nav-api").classList.toggle("on", t >= 7.0);
+  $("copy-id").textContent = t >= 10.4 ? "✓ Copiado" : "Copiar";
+  $("copy-id").classList.toggle("done", t >= 10.4);
+  $("copy-secret").textContent = t >= 12.6 ? "✓ Copiado" : "Copiar";
+  $("copy-secret").classList.toggle("done", t >= 12.6);
+
+  /* Cena 3: terminal. */
+  renderTerminal(t);
+
+  /* Cena 4: GitHub. */
+  $("pop").style.opacity = t >= 50.4 && t < 52.8 ? 1 : 0;
+  $("run-row").style.opacity = seg(t, 52.8, 53.2);
+  const done = t >= 55.0;
+  $("run-state").classList.toggle("done", done);
+  $("run-state").style.transform = done ? "none" : `rotate(${t * 360}deg)`;
+  $("run-time").textContent = done ? "concluído em 1 min" : "em andamento…";
+
+  renderCursor(t);
+}
+
+window.render = render;
+window.DURATION = DURATION;
+render(0);
+if (location.search.includes("play")) {
+  const start = performance.now();
+  const tick = (now) => { const t = (now - start) / 1000; render(t % DURATION); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
