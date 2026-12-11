@@ -153,7 +153,9 @@ def test_site_pages_have_strict_content_security_policy(settings, mk, monkeypatc
             assert "src=" in tag or "application/ld+json" in tag, tag
         assert not re.search(r"\son[a-z]+=", html), "handler inline"
 
-    check((_Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8"))
+    real_docs = _Path(__file__).resolve().parent.parent / "docs"
+    for static in ("index.html", "termos/index.html", "privacidade/index.html"):
+        check((real_docs / static).read_text(encoding="utf-8"))
     monkeypatch.setattr(_main, "collect", lambda s, c: ([mk(i, "pet", preco=10.0 + i) for i in range(12)], "api", None))
     assert _main.main(["--no-telegram"]) == 0
     for page in (settings.output_path.parent.parent / "categoria").rglob("index.html"):

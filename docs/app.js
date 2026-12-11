@@ -207,6 +207,24 @@
       item.textContent = option.value ? option.textContent.replace(/\s\(\d+\)$/, "") : "Todas";
       el.catnav.append(item);
     }
+    renderFooterCategories();
+  }
+
+  /* Rodapé: links das categorias (abrem a vitrine filtrada) e o ano atual. */
+  function renderFooterCategories() {
+    const year = $("#footer-year");
+    if (year) year.textContent = String(new Date().getFullYear());
+    const nav = $("#footer-cats");
+    if (!nav) return;
+    nav.replaceChildren();
+    for (const option of el.category.options) {
+      if (!option.value) continue;
+      const link = document.createElement("a");
+      link.href = `?${[DEMO ? "demo" : "", `cat=${encodeURIComponent(option.value)}`].filter(Boolean).join("&")}`;
+      link.dataset.category = option.value;
+      link.textContent = option.textContent.replace(/\s\(\d+\)$/, "");
+      nav.append(link);
+    }
   }
 
   function updateCategoryNav() {
@@ -928,6 +946,15 @@
       state.category = item.dataset.category;
       el.category.value = state.category;
       applyFilters();
+    });
+    $("#footer-cats")?.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-category]");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      state.category = link.dataset.category;
+      el.category.value = state.category;
+      applyFilters();
+      window.scrollTo({ top: 0 });
     });
     el.category.addEventListener("change", () => {
       state.category = el.category.value;

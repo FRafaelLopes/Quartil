@@ -28,6 +28,8 @@ log = logging.getLogger("quartil.site")
 TOP_PER_CATEGORY = 40
 BAND_BY_ID = {band.id: band for band in PRICE_BANDS}
 esc = html.escape
+UPSTREAM_REPO = "FRafaelLopes/Quartil"  # projeto original: créditos no rodapé, mesmo em forks
+UPSTREAM_OWNER = UPSTREAM_REPO.split("/")[0]
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="pt-BR">
@@ -63,15 +65,43 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <p class="page-lead">{lead}</p>
     {body}
   </main>
-  <footer class="footer">
-    <div class="wrap">
-      <p>Cada produto é comparado só com os mais vendidos da mesma categoria. Alguns links são de afiliado: posso receber comissão, sem custo extra para você. Confira o preço na Shopee antes de comprar.</p>
-      <p class="footer__legal">O Quartil é um projeto independente, sem vínculo oficial com a Shopee. Shopee é marca registrada de seus respectivos donos.</p>
-    </div>
-  </footer>
+{footer}
 </body>
 </html>
 """
+
+GITHUB_ICON = (
+    '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" '
+    'd="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 '
+    '1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 '
+    '0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 '
+    '1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 '
+    '1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>'
+)
+
+
+def footer_html(root: str, categories: list[tuple[str, str]], year: int) -> str:
+    """Rodapé das páginas estáticas, igual ao da vitrine: categorias, avisos e barra com links legais."""
+    links = "".join(f'<a href="{root}categoria/{esc(slug, quote=True)}/">{esc(name)}</a>' for slug, name in categories)
+    return f"""  <footer class="footer">
+    <div class="wrap footer__top">
+      <a class="footer__logo" href="{root}"><img src="{root}assets/logo-mark.svg" alt="" width="44" height="44"><span class="wordmark">QUARTIL</span></a>
+      <nav class="footer__cats" aria-label="Categorias no rodapé">{links}</nav>
+      <p class="footer__about">Cada produto é comparado só com os mais vendidos da mesma categoria. Abaixo do percentil 15 é <em>Muito Barato</em>, acima do 85 é <em>Muito Caro</em>. <a href="{root}categoria/">Ver ofertas por categoria</a>.</p>
+      <p>Alguns links são de afiliado: quem mantém este site pode receber comissão pelas compras, sem custo extra para você. Preços e estoque mudam rápido; confira na Shopee antes de comprar.</p>
+      <p class="footer__legal">O Quartil é um projeto independente, sem vínculo oficial com a Shopee. Shopee é marca registrada de seus respectivos donos.</p>
+    </div>
+    <div class="footer__bar">
+      <div class="wrap footer__bar-inner">
+        <p class="footer__copy">© {year} Quartil</p>
+        <nav class="footer__links" aria-label="Informações legais"><a href="{root}termos/">Termos de uso</a><a href="{root}privacidade/">Política de privacidade</a></nav>
+        <p class="footer__credits">
+          <a href="https://github.com/{UPSTREAM_REPO}" rel="noopener">{GITHUB_ICON}Código no GitHub</a>
+          <a href="https://github.com/{UPSTREAM_OWNER}" rel="noopener">Criado por @{UPSTREAM_OWNER}</a>
+        </p>
+      </div>
+    </div>
+  </footer>"""
 
 
 def _format_updated(iso: str | None) -> str:
@@ -155,11 +185,15 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
 
     index_rows = []
     urls = [f"{site}/", f"{site}/categoria/"] if site else []
+    pages = []
     for stat in stats:
+        items = sorted(by_category.get(stat["slug"], []), key=lambda p: p.score_oportunidade, reverse=True)[:TOP_PER_CATEGORY]
+        if items:
+            pages.append((stat, items))
+    footer_categories = [(stat["slug"], stat["nome"]) for stat, _ in pages]
+    year = datetime.now().year
+    for stat, items in pages:
         slug = stat["slug"]
-        items = sorted(by_category.get(slug, []), key=lambda p: p.score_oportunidade, reverse=True)[:TOP_PER_CATEGORY]
-        if not items:
-            continue
         name = stat["nome"]
         cheap = sum(1 for p in items if p.faixa_id in ("muito-barato", "barato"))
         title = f"Ofertas de {name} na Shopee: mais vendidos com preço medido | {PROJECT_NAME}"
@@ -175,6 +209,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
             jsonld=_jsonld(items, name), root="../../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
             updated=updated, crumb=f" › {esc(name)}", heading=f"Ofertas de {esc(name)}", lead=lead,
             body='<section class="grid">' + "".join(_card(p) for p in items) + "</section>",
+            footer=footer_html("../../", footer_categories, year),
         )
         target = base / slug
         target.mkdir(parents=True, exist_ok=True)
@@ -194,6 +229,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         crumb="", heading="Categorias", lead="Escolha uma categoria para ver os melhores achados entre os mais vendidos.",
         body='<ul class="category-list">' + ("".join(index_rows) or
               "<li>As categorias aparecem aqui depois da primeira coleta de ofertas.</li>") + "</ul>",
+        footer=footer_html("../", footer_categories, year),
     )
     (base / "index.html").write_text(index_page, encoding="utf-8")
 

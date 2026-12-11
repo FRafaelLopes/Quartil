@@ -129,3 +129,29 @@ def test_payload_and_category_pages_record_source_repository(settings, mk, monke
     for page in (docs / "categoria" / "index.html", docs / "categoria" / "pet" / "index.html"):
         text = page.read_text(encoding="utf-8")
         assert '<body data-repo="maria/quartil">' in text and "origem.js" in text
+
+
+def test_every_page_footer_links_legal_pages_and_credits(settings, mk, monkeypatch):
+    """Vitrine, categorias, Termos e Privacidade têm o mesmo rodapé, com links legais e créditos do projeto."""
+    from pathlib import Path as _Path
+
+    real_docs = _Path(__file__).resolve().parent.parent / "docs"
+    assert _run(monkeypatch, [mk(i, "pet", preco=10.0 + i) for i in range(12)]) == 0
+    docs = settings.output_path.parent.parent
+    pages = {
+        "vitrine": (real_docs / "index.html", ""),
+        "termos": (real_docs / "termos" / "index.html", "../"),
+        "privacidade": (real_docs / "privacidade" / "index.html", "../"),
+        "categorias": (docs / "categoria" / "index.html", "../"),
+        "categoria": (docs / "categoria" / "pet" / "index.html", "../../"),
+    }
+    for name, (page, root) in pages.items():
+        text = page.read_text(encoding="utf-8")
+        assert f'href="{root}termos/"' in text and f'href="{root}privacidade/"' in text, name
+        assert 'href="https://github.com/FRafaelLopes/Quartil"' in text, name
+        assert 'href="https://github.com/FRafaelLopes"' in text, name
+        assert "sem vínculo oficial com a Shopee" in text and "afiliado" in text, name
+    # As páginas de categoria listam as categorias no rodapé; Termos e Privacidade não rodam o origem.js.
+    assert 'href="../../categoria/pet/"' in (docs / "categoria" / "pet" / "index.html").read_text(encoding="utf-8")
+    for legal in ("termos", "privacidade"):
+        assert "origem.js" not in (real_docs / legal / "index.html").read_text(encoding="utf-8")
