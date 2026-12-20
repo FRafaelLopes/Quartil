@@ -2,7 +2,6 @@
 @font-face { font-family: "Schibsted Grotesk"; src: url("assets/fonts/schibsted-grotesk-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("assets/fonts/schibsted-grotesk-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("assets/fonts/schibsted-grotesk-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Schibsted Grotesk"; src: url("assets/fonts/schibsted-grotesk-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
   --bg: #f6f6f4;
@@ -90,7 +89,6 @@
     --cta-hover: #ffffff;
     --cta-text: #121116;
     --glow-on-accent: rgba(255, 255, 255, .08);
-    --card-glow-strength: 7%;
     --shadow-lg: 0 24px 60px rgba(0, 0, 0, .6);
   }
 }
@@ -109,10 +107,11 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3 { letter-spacing: var(--tracking-tight); }
+/* O negrito mais forte carregado é o 600: sem isso, <strong> e títulos pediriam 700. */
+h1, h2, h3, h4, b, strong, th { font-weight: 600; }
 a { color: inherit; }
 .wrap { width: min(1280px, 100% - 40px); margin-inline: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -139,7 +138,7 @@ a { color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; flex-shrink: 0; }
 .brand__mark { width: 36px; height: 36px; display: block; }
 .brand__text { display: flex; flex-direction: column; line-height: 1.2; }
-.wordmark { font-weight: 700; font-size: var(--fs-lg); letter-spacing: .1em; }
+.wordmark { font-weight: 600; font-size: var(--fs-lg); letter-spacing: .1em; }
 .brand__text small { color: var(--ink-text); font-size: var(--fs-2xs); letter-spacing: .02em; }
 .topbar__updated { margin: 0; font-size: var(--fs-sm); color: var(--ink-text); text-align: right; }
 
@@ -313,8 +312,8 @@ a { color: inherit; }
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(50px);
   animation: setup-light 48s linear infinite;
+  will-change: transform;
 }
 .is-setup .setup-stage::before { top: -150px; left: -60px; background: radial-gradient(circle, var(--light-1), transparent 65%); }
 .is-setup .setup-stage::after { bottom: -170px; right: -60px; background: radial-gradient(circle, var(--light-2), transparent 65%); animation-name: setup-light-2; animation-delay: -24s; }
@@ -564,7 +563,7 @@ a { color: inherit; }
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 .card__media { position: relative; display: block; aspect-ratio: 1; background: var(--surface-2); overflow: hidden; border-bottom: 1px solid var(--border); }
-.card__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card__discount {
   position: absolute;
   top: 8px;
@@ -628,8 +627,7 @@ a { color: inherit; }
 
 /* Interação ao passar o mouse (só em quem tem mouse) */
 @media (hover: hover) {
-  .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px) scale(1.015); z-index: 1; }
-  .card:hover .card__media img { transform: scale(1.03); }
+  .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); z-index: 1; }
   .card:hover .card__title { color: var(--accent-strong); }
 }
 
@@ -666,10 +664,7 @@ body:has(.pdp[open]) { overflow: hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.pdp[open] { animation: pdp-in .18s ease-out; }
-.pdp::backdrop { background: rgba(14, 13, 18, .55); animation: pdp-fade .18s ease-out; }
-@keyframes pdp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes pdp-fade { from { opacity: 0; } to { opacity: 1; } }
+.pdp::backdrop { background: rgba(14, 13, 18, .55); }
 
 .pdp__close {
   position: sticky;
@@ -930,22 +925,6 @@ body:has(.pdp[open]) { overflow: hidden; }
   .btn:hover::after, .install:hover::after, .searchbar__button:hover::after, .pdp__close:hover::after, .fav:hover::after { opacity: 1; }
 }
 
-/* Cartões: o mesmo brilho, maior e mais fraco, por trás do texto (a foto fica por cima, limpa). */
-.card { --card-glow: color-mix(in srgb, var(--accent) var(--card-glow-strength, 6%), transparent); isolation: isolate; }
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--card-glow), transparent 70%);
-  opacity: 0;
-  transition: opacity .25s ease;
-}
-@media (any-hover: hover) {
-  .card:hover::after { opacity: 1; }
-}
-
 .more { display: flex; justify-content: center; margin: 28px 0 8px; }
 .more .btn { padding: 10px 28px; font-size: var(--fs-base); }
 
@@ -1127,41 +1106,13 @@ body:has(.pdp[open]) { overflow: hidden; }
 @keyframes skeleton-pulse { 50% { opacity: .55; } }
 
 /* ---------- Vidro fosco ----------
-   Só onde há conteúdo passando por trás. Navegadores sem backdrop-filter
-   continuam com os fundos sólidos definidos acima. */
+   Só no fundo da tela do produto, onde o desfoque aparece. Navegadores sem
+   backdrop-filter continuam com o fundo escuro definido acima. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar {
-    background: rgba(28, 27, 33, .9);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
-    border-bottom: 1px solid rgba(255, 255, 255, .06);
-  }
-  .catnav { background: transparent; border-top-color: rgba(255, 255, 255, .07); }
-
   .pdp::backdrop {
     background: rgba(14, 13, 18, .38);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-  }
-  .pdp__close {
-    background: color-mix(in srgb, var(--surface) 72%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(150%);
-    backdrop-filter: blur(10px) saturate(150%);
-  }
-  .pdp__close:hover { background: color-mix(in srgb, var(--surface-2) 85%, transparent); }
-
-  .fav {
-    background: rgba(255, 255, 255, .62);
-    border-color: rgba(255, 255, 255, .5);
-    -webkit-backdrop-filter: blur(10px) saturate(160%);
-    backdrop-filter: blur(10px) saturate(160%);
-  }
-  .fav:hover, .fav[aria-pressed="true"] { background: rgba(255, 255, 255, .85); }
-
-  .toast {
-    background: rgba(24, 23, 28, .78);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
   }
 }
 

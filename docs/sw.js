@@ -1,8 +1,8 @@
 /* Quartil: service worker do app instalável.
    Sempre tenta a rede primeiro (ofertas e código novos aparecem na hora);
    só usa a cópia guardada quando a internet falha. */
-const CACHE = "quartil-v16";
-const SHELL = ["./", "index.html", "style.css", "app.js", "brilho.js", "origem.js", "manifest.webmanifest", "assets/logo-mark.svg", "assets/app-192.png", "assets/fonts/schibsted-grotesk-400.woff2", "assets/fonts/schibsted-grotesk-500.woff2", "assets/fonts/schibsted-grotesk-600.woff2", "assets/fonts/schibsted-grotesk-700.woff2"];
+const CACHE = "quartil-v17";
+const SHELL = ["./", "index.html", "style.css", "app.js", "brilho.js", "origem.js", "manifest.webmanifest", "assets/logo-mark.svg", "assets/app-192.png", "assets/fonts/schibsted-grotesk-400.woff2", "assets/fonts/schibsted-grotesk-500.woff2", "assets/fonts/schibsted-grotesk-600.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

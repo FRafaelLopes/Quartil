@@ -34,6 +34,8 @@
     pendingProduct: "",
     favorites: new Set(),
     onlyFavorites: false,
+    byId: new Map(),
+    terms: [],
   };
   const canShare = typeof navigator.share === "function";
 
@@ -143,6 +145,8 @@
         variacao_historica_pct: p.variacao_historica_pct == null ? null : Number(p.variacao_historica_pct),
         _search: normalize(`${p.titulo} ${p.loja || ""} ${p.categoria_nome} ${p.palavra_chave || ""}`),
       }));
+    /* Os cartões guardam só o id; os cliques acham o produto por aqui. */
+    state.byId = new Map(state.products.map((p) => [String(p.id), p]));
 
     renderSummary(data);
     /* Sem nenhuma oferta coletada: a busca ainda não começou, quase sempre por falta da chave da API. */
@@ -258,19 +262,21 @@
   }
 
   function updateBandCounts() {
-    const base = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesFavorite(p));
+    /* Uma passada só pela lista, contando todas as faixas de uma vez. */
+    const counts = new Map();
+    for (const p of state.products) {
+      if (matchesQuery(p) && matchesCategory(p) && matchesFavorite(p)) counts.set(p.faixa_id, (counts.get(p.faixa_id) || 0) + 1);
+    }
     for (const chip of el.bands.querySelectorAll(".chip")) {
-      const n = base.filter((p) => p.faixa_id === chip.dataset.band).length;
+      const n = counts.get(chip.dataset.band) || 0;
       chip.querySelector(".chip__count").textContent = integer.format(n);
       chip.setAttribute("aria-pressed", String(state.activeBands.has(chip.dataset.band)));
     }
   }
 
   /* ---------------------------------------------------------------- filters */
-  const matchesQuery = (p) => {
-    if (!state.query) return true;
-    return normalize(state.query).split(/\s+/).every((term) => p._search.includes(term));
-  };
+  /* As palavras da busca são preparadas uma vez por filtragem (em applyFilters), não uma vez por produto. */
+  const matchesQuery = (p) => state.terms.every((term) => p._search.includes(term));
   const matchesCategory = (p) => !state.category || p.categoria === state.category;
   const matchesBand = (p) => state.activeBands.size === 0 || state.activeBands.has(p.faixa_id);
   const matchesFavorite = (p) => !state.onlyFavorites || state.favorites.has(String(p.id));
@@ -287,6 +293,7 @@
 
   function applyFilters({ resetPaging = true } = {}) {
     if (resetPaging) state.shown = PAGE_SIZE;
+    state.terms = normalize(state.query).split(/\s+/).filter(Boolean);
     const sorter = sorters[state.sort] || sorters.oportunidade;
     state.filtered = state.products.filter((p) => matchesQuery(p) && matchesCategory(p) && matchesBand(p) && matchesFavorite(p)).sort(sorter);
     updateBandCounts();
@@ -471,26 +478,17 @@
     const band = bandById(product.faixa_id);
     const url = productUrl(product);
 
+    node.dataset.id = String(product.id);
     if (product.desatualizado) node.classList.add("card--stale");
 
     const fav = node.querySelector(".fav");
     fav.dataset.id = String(product.id);
     setFavoriteButton(fav, state.favorites.has(String(product.id)));
-    fav.addEventListener("click", () => toggleFavorite(product));
 
-    const share = node.querySelector(".card__share");
-    if (canShare) {
-      share.hidden = false;
-      share.addEventListener("click", () => shareProduct(product));
-    }
+    if (canShare) node.querySelector(".card__share").hidden = false;
 
     const media = node.querySelector(".card__media");
     media.href = url;
-    media.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      openProduct(product);
-    });
     const img = media.querySelector("img");
     const imageUrl = safeUrl(product.imagem_url, { shopeeOnly: false });
     if (imageUrl) {
@@ -511,7 +509,6 @@
     const details = node.querySelector(".card__details");
     details.textContent = product.titulo;
     details.title = product.titulo;
-    details.addEventListener("click", () => openProduct(product));
 
     fillPrices(node.querySelector(".card__prices"), product);
     const social = node.querySelector(".card__social");
@@ -547,10 +544,24 @@
     }
 
     node.querySelector(".card__open").href = url;
-    node.querySelector(".card__copy-link").addEventListener("click", () => copyText(url, "Link copiado!"));
-    node.querySelector(".card__copy-text").addEventListener("click", () =>
-      copyText(shareText(product), "Texto copiado! É só colar no grupo."));
     return node;
+  }
+
+  /* Um único ouvinte para todos os cartões: menos memória e cartões montados mais rápido. */
+  function handleGridClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    const card = target && target.closest(".card");
+    const product = card && state.byId.get(card.dataset.id);
+    if (!product) return;
+    if (target.closest(".fav")) toggleFavorite(product);
+    else if (target.closest(".card__share")) shareProduct(product);
+    else if (target.closest(".card__details")) openProduct(product);
+    else if (target.closest(".card__copy-link")) copyText(productUrl(product), "Link copiado!");
+    else if (target.closest(".card__copy-text")) copyText(shareText(product), "Texto copiado! É só colar no grupo.");
+    else if (target.closest(".card__media") && isPlainClick(event)) {
+      event.preventDefault();
+      openProduct(product);
+    }
   }
 
   /* ------------------------------------------------------- tela do produto */
@@ -830,11 +841,13 @@
     if (el.pdp && el.pdp.open) el.pdp.close();
   }
 
-  function renderGrid() {
+  /* from > 0: "Ver mais produtos" só acrescenta os cartões novos, sem refazer os que já estão na tela. */
+  function renderGrid({ from = 0 } = {}) {
     const visible = state.filtered.slice(0, state.shown);
     const fragment = document.createDocumentFragment();
-    visible.forEach((product, index) => fragment.append(buildCard(product, index)));
-    el.grid.replaceChildren(fragment);
+    for (let index = from; index < visible.length; index++) fragment.append(buildCard(visible[index], index));
+    if (from) el.grid.append(fragment);
+    else el.grid.replaceChildren(fragment);
     el.grid.setAttribute("aria-busy", "false");
 
     const total = state.filtered.length;
@@ -1014,9 +1027,11 @@
       });
     }
     el.more.addEventListener("click", () => {
+      const from = state.shown;
       state.shown += PAGE_SIZE;
-      applyFilters({ resetPaging: false });
+      renderGrid({ from });
     });
+    el.grid.addEventListener("click", handleGridClick);
   }
 
   /* localStorage pode estar bloqueado (aba anônima, política do navegador): nunca deixe isso quebrar a página. */
