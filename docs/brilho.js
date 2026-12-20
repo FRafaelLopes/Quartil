@@ -3,7 +3,7 @@
    Atualiza no máximo uma vez por quadro de tela. Em telas só de toque não faz nada. */
 (() => {
   if (!window.matchMedia || !window.matchMedia("(any-hover: hover)").matches) return;
-  const SELECTOR = ".btn, .install, .searchbar__button, .pdp__close, .fav";
+  const SELECTOR = ".btn, .install, .pdp__close, .fav";
   let pending = null;
   let frame = 0;
 

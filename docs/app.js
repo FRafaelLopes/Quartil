@@ -147,6 +147,7 @@
         variacao_historica_pct: p.variacao_historica_pct == null ? null : Number(p.variacao_historica_pct),
         _search: normalize(`${p.titulo} ${p.loja || ""} ${p.categoria_nome} ${p.palavra_chave || ""}`),
       }));
+    rankBySales(state.products);
     /* Os cartões guardam só o id; os cliques acham o produto por aqui. */
     state.byId = new Map(state.products.map((p) => [String(p.id), p]));
 
@@ -404,6 +405,40 @@
     return "";
   }
 
+  /* Oportunidade de venda: quanto o produto sai, pelas vendas e pela posição entre os mais comprados. */
+  const SALES_LEVELS = ["Extremamente baixa", "Baixa", "Média", "Alta", "Muito alta", "Extremamente alta"];
+  const SALES_STEPS = [50, 500, 2000, 10000, 50000]; /* vendas a partir das quais sobe um nível */
+  const TOP_SALES = 10;
+
+  /* Posição de cada produto entre os mais vendidos da vitrine (empates dividem a posição). */
+  function rankBySales(products) {
+    const sold = products.filter((p) => p.vendas > 0).sort((a, b) => b.vendas - a.vendas);
+    sold.forEach((p, i) => {
+      p._rankVendas = i > 0 && sold[i - 1].vendas === p.vendas ? sold[i - 1]._rankVendas : i + 1;
+    });
+  }
+
+  function salesLevel(product) {
+    let level = SALES_STEPS.filter((step) => product.vendas >= step).length;
+    const rank = product._rankVendas;
+    if (rank && rank <= 3) level = 5;
+    else if (rank && rank <= TOP_SALES) level = Math.max(level, 4);
+    return level;
+  }
+
+  function fillSales(container, product) {
+    container.hidden = !(product.vendas > 0);
+    if (container.hidden) return;
+    const level = salesLevel(product);
+    container.dataset.level = String(level);
+    container.querySelector("#pdp-sales-level").textContent = SALES_LEVELS[level];
+    container.querySelectorAll(".sales__meter i").forEach((bar, i) => bar.classList.toggle("is-on", i <= level));
+    const rank = product._rankVendas;
+    const rankLine = container.querySelector("#pdp-sales-rank");
+    rankLine.hidden = !(rank && rank <= TOP_SALES);
+    container.querySelector("#pdp-sales-top").textContent = `Top ${rank}`;
+  }
+
   /* Nota de oportunidade e comissão estimada: etiquetas no card, quadros na tela de detalhes. */
   function linkWarning(product) {
     if (DEMO) return "";
@@ -507,6 +542,12 @@
       discount.hidden = false;
     }
     setBadge(media.querySelector(".badge"), band);
+    const top = media.querySelector(".card__top");
+    if (product._rankVendas && product._rankVendas <= TOP_SALES) {
+      top.textContent = `Top ${product._rankVendas}`;
+      top.title = "Entre os itens mais comprados atualmente";
+      top.hidden = false;
+    }
 
     const details = node.querySelector(".card__details");
     details.textContent = product.titulo;
@@ -628,6 +669,7 @@
     const highlight = $p("pdp-highlight");
     highlight.textContent = highlightText(product);
     highlight.hidden = !highlight.textContent;
+    fillSales($p("pdp-sales"), product);
     const promoter = $p("pdp-promoter");
     if (state.promoter) fillPromoter(promoter, product, true);
     promoter.hidden = !state.promoter;

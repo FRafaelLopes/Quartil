@@ -590,6 +590,7 @@ body.is-setup { overflow-x: clip; }
   border-radius: var(--radius-sm);
 }
 .card__media .badge { position: absolute; left: 8px; bottom: 8px; }
+.card__top { position: absolute; right: 8px; bottom: 8px; }
 
 .card__body { padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .card__title {
@@ -719,6 +720,36 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 .pdp__tags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .pdp__tags .card__highlight { margin: 0; }
 .pdp__tags .badge { box-shadow: none; }
+/* Oportunidade de venda: nível em 6 degraus e, no top 10, a posição entre os mais comprados. */
+.sales {
+  --c: var(--positive);
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sales[data-level="0"], .sales[data-level="1"] { --c: var(--warning); }
+.sales[data-level="2"] { --c: var(--band-mediano); }
+.sales__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sales__label { font-size: var(--fs-xs); color: var(--muted); }
+.sales__level { font-size: var(--fs-md); font-weight: 600; color: var(--c); }
+.sales__meter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.sales__meter i { height: 5px; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--border); }
+.sales__meter i.is-on { background: var(--c); border-color: var(--c); }
+.sales__rank { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text); }
+.sales__top {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  white-space: nowrap;
+}
 /* Nota e comissão na tela de detalhes: dois quadros */
 .pdp__metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pdp__metrics .metric {
@@ -914,18 +945,18 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 }
 
 /* Brilho discreto que segue o mouse dentro dos botões (posição definida pelo brilho.js). */
-.btn, .install, .searchbar__button { position: relative; }
-.btn, .install, .searchbar__button, .pdp__close, .fav {
+.btn, .install { position: relative; }
+.btn, .install, .pdp__close, .fav {
   --glow: color-mix(in srgb, var(--accent) 16%, transparent);
   --edge-glow: var(--accent);
   isolation: isolate;
 }
-.btn--primary, .card__open:hover, .searchbar__button { --glow: var(--glow-on-accent); --edge-glow: rgba(255, 255, 255, .85); }
+.btn--primary, .card__open:hover { --glow: var(--glow-on-accent); --edge-glow: rgba(255, 255, 255, .85); }
 .install { --glow: rgba(255, 255, 255, .1); --edge-glow: rgba(255, 255, 255, .85); }
 
 /* Borda que acende no mesmo ponto do mouse, mais forte que o brilho de dentro.
    Um anel do tamanho da borda (1px), recortado por máscara, por cima dela. */
-.btn::before, .install::before, .searchbar__button::before, .pdp__close::before, .fav::before {
+.btn::before, .install::before, .pdp__close::before, .fav::before {
   content: "";
   position: absolute;
   inset: -1px;
@@ -940,12 +971,10 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   opacity: 0;
   transition: opacity .2s ease;
 }
-/* O botão da busca não tem borda: o anel fica na beirada de dentro. */
-.searchbar__button::before { inset: 0; }
 @media (any-hover: hover) {
-  .btn:hover::before, .install:hover::before, .searchbar__button:hover::before, .pdp__close:hover::before, .fav:hover::before { opacity: 1; }
+  .btn:hover::before, .install:hover::before, .pdp__close:hover::before, .fav:hover::before { opacity: 1; }
 }
-.btn::after, .install::after, .searchbar__button::after, .pdp__close::after, .fav::after {
+.btn::after, .install::after, .pdp__close::after, .fav::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -957,7 +986,7 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   transition: opacity .2s ease;
 }
 @media (any-hover: hover) {
-  .btn:hover::after, .install:hover::after, .searchbar__button:hover::after, .pdp__close:hover::after, .fav:hover::after { opacity: 1; }
+  .btn:hover::after, .install:hover::after, .pdp__close:hover::after, .fav:hover::after { opacity: 1; }
 }
 
 .more { display: flex; justify-content: center; margin: 28px 0 8px; }
