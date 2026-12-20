@@ -1,11 +1,11 @@
 /* Quartil: service worker do app instalável.
    Sempre tenta a rede primeiro (ofertas e código novos aparecem na hora);
    só usa a cópia guardada quando a internet falha. */
-const CACHE = "quartil-v18";
+const CACHE = "quartil-v19";
 const SHELL = ["./", "index.html", "style.css", "app.js", "brilho.js", "origem.js", "manifest.webmanifest", "assets/logo-mark.svg", "assets/app-192.png", "assets/fonts/schibsted-grotesk-400.woff2", "assets/fonts/schibsted-grotesk-500.woff2", "assets/fonts/schibsted-grotesk-600.woff2"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((path) => new Request(path, { cache: "no-cache" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -21,8 +21,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   /* Só cuida de leituras do próprio site; Shopee, GitHub e imagens externas passam direto. */
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  /* O GitHub Pages deixa o navegador guardar tudo por 10 minutos: página, código e manifesto
+     sempre perguntam ao servidor se mudaram, para a versão nova aparecer já na próxima visita. */
+  const fresh = request.mode === "navigate" || ["script", "style", "manifest"].includes(request.destination);
   event.respondWith(
-    fetch(request)
+    (fresh ? fetch(request, { cache: "no-cache" }) : fetch(request))
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
