@@ -289,6 +289,34 @@ a { color: inherit; }
   border-radius: var(--radius);
   padding: 24px 26px;
   margin-bottom: 20px;
+  /* Luzes de fundo (::before e ::after) ficam presas dentro do quadro, atrás do texto. */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --setup-light-1: color-mix(in srgb, var(--accent) 24%, transparent);
+  --setup-light-2: color-mix(in srgb, #4f8df0 18%, transparent);
+}
+/* Duas manchas de luz desfocadas, uma em cada canto, que se movem bem devagar. */
+.setup::before,
+.setup::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(60px);
+  animation: setup-light 24s ease-in-out infinite alternate;
+}
+.setup::before { top: -240px; left: -140px; background: radial-gradient(circle, var(--setup-light-1), transparent 65%); }
+.setup::after { bottom: -250px; right: -120px; background: radial-gradient(circle, var(--setup-light-2), transparent 65%); animation-delay: -12s; }
+@keyframes setup-light {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, 40px) scale(1.12); }
+}
+@media (prefers-color-scheme: dark) {
+  .setup { --setup-light-1: color-mix(in srgb, var(--accent) 32%, transparent); --setup-light-2: color-mix(in srgb, #5b8def 24%, transparent); }
 }
 .setup__icon {
   flex-shrink: 0;
