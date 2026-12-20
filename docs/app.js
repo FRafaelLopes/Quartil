@@ -405,7 +405,7 @@
     return "";
   }
 
-  /* Oportunidade de venda: quanto o produto sai, pelas vendas e pela posição entre os mais comprados. */
+  /* Demanda: quanto o produto sai, pelas vendas e pela posição entre os mais comprados. */
   const SALES_LEVELS = ["Extremamente baixa", "Baixa", "Média", "Alta", "Muito alta", "Extremamente alta"];
   const SALES_STEPS = [50, 500, 2000, 10000, 50000]; /* vendas a partir das quais sobe um nível */
   const TOP_SALES = 10;

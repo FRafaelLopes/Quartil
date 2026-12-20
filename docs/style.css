@@ -720,7 +720,7 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 .pdp__tags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .pdp__tags .card__highlight { margin: 0; }
 .pdp__tags .badge { box-shadow: none; }
-/* Oportunidade de venda: nível em 6 degraus e, no top 10, a posição entre os mais comprados. */
+/* Demanda: nível em 6 degraus e, no top 10, a posição entre os mais comprados. */
 .sales {
   --c: var(--positive);
   display: grid;

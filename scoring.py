@@ -2,13 +2,14 @@
 
 Uma boa oferta para divulgar precisa de três coisas: parecer um achado (preço
 baixo na categoria, desconto, queda real), ter demanda comprovada (vendas,
-avaliação) e pagar bem (comissão estimada em R$). Pesos:
+avaliação) e pagar bem (comissão estimada em R$). A demanda pesa mais: um item que
+já vende muito é o mais fácil de converter. Pesos:
 
-    posição de preço na categoria   25%   (percentil baixo = melhor)
-    queda real vs. histórico        20%   (só conta com histórico)
+    posição de preço na categoria   20%   (percentil baixo = melhor)
+    queda real vs. histórico        15%   (só conta com histórico)
     desconto anunciado              10%
-    demanda (vendas, escala log)    25%
-    comissão estimada em R$         20%   (neutra quando a API não informa)
+    demanda (vendas, escala log)    40%
+    comissão estimada em R$         15%   (neutra quando a API não informa)
 
 Multiplicadores: avaliação < 4.0 reduz a nota; "menor preço histórico" dá bônus;
 produtos de coleta anterior (desatualizados) são penalizados.
@@ -20,11 +21,11 @@ from typing import Iterable
 
 from models import Product
 
-WEIGHT_PRICE_POSITION = 0.25
-WEIGHT_HISTORY_DROP = 0.20
+WEIGHT_PRICE_POSITION = 0.20
+WEIGHT_HISTORY_DROP = 0.15
 WEIGHT_DISCOUNT = 0.10
-WEIGHT_DEMAND = 0.25
-WEIGHT_COMMISSION = 0.20
+WEIGHT_DEMAND = 0.40
+WEIGHT_COMMISSION = 0.15
 
 SALES_FOR_MAX_DEMAND = 50_000      # 50 mil vendas = demanda máxima
 COMMISSION_FOR_MAX = 15.0          # R$ 15 de comissão por venda = nota máxima

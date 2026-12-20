@@ -88,7 +88,7 @@ O assistente `configurar.bat` confere se a chave funciona antes de você guardá
 | Recurso | Detalhe |
 |---|---|
 | **Régua de preço** | Percentis por categoria: abaixo do P15 é *Muito Barato*, acima do P85 é *Muito Caro*. |
-| **Nota de oportunidade** | De 0 a 100: combina preço, queda real, desconto, vendas e comissão estimada em R$. |
+| **Nota de oportunidade** | De 0 a 100: combina vendas (o maior peso), preço, queda real, desconto e comissão estimada em R$. |
 | **Histórico de preços** | Detecta "menor preço em N dias", que é mais confiável que o "de/por" da loja. |
 | **Preço honesto** | Produto com variações aparece como "a partir de", nunca com um "de/por" enganoso. |
 | **Detalhes do produto** | Gráfico do preço nos últimos dias, régua da categoria e link para compartilhar o produto. |
