@@ -300,7 +300,10 @@ a { color: inherit; }
   --light-1: color-mix(in srgb, #e27d42 28%, transparent);
   --light-2: color-mix(in srgb, #eeb04a 22%, transparent);
 }
-/* A luz só é cortada na borda da tela: sem rolagem para os lados e sem corte reto ao lado do quadro. */
+/* A luz só é cortada na borda da tela: sem rolagem para os lados e sem corte reto ao lado do quadro.
+   O corte fica no body; o html também corta, senão o celular conta a luz como parte da página,
+   acha a página mais larga que a tela e diminui o zoom de tudo. */
+html { overflow-x: clip; }
 body.is-setup { overflow-x: clip; }
 .is-setup .setup-stage { margin-bottom: 20px; }
 .is-setup .setup-stage::before,
@@ -383,7 +386,7 @@ body.is-setup { overflow-x: clip; }
 .setup__optional p { margin: 6px 0 0; font-size: var(--fs-base); }
 .setup__steps li strong { font-weight: 600; }
 .setup__steps li::marker { color: var(--muted); font-weight: 600; font-variant-numeric: normal; } /* o navegador põe tabular-nums nos marcadores, e nesta fonte isso afasta o ponto */
-.setup code { font-size: .85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
+.setup code { white-space: nowrap; font-size: .85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
 .setup__body { flex: 1; min-width: 0; }
 .setup__video { flex: 0 0 400px; margin: 0; }
 .setup__video video { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--ink-2); }
@@ -1135,10 +1138,23 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   /* Área de toque de 44px com um círculo visível de 34px. */
   .fav { top: 3px; left: 3px; width: 44px; height: 44px; border: 5px solid transparent; background-clip: padding-box; }
 
-  .setup__actions .btn { min-height: 44px; display: grid; place-items: center; }
+  .setup__actions { display: grid; }
+  .setup__actions .btn { min-height: 48px; display: grid; place-items: center; }
   .setup__steps { gap: 14px; }
+  /* Seta desenhada (a do navegador fica miúda) e alinhada à primeira linha do texto. */
+  .setup__optional summary { list-style: none; display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding-block: 10px; }
+  .setup__optional summary::-webkit-details-marker { display: none; }
+  .setup__optional summary::before { content: ""; flex-shrink: 0; width: 7px; height: 7px; margin-top: .42em; border: solid var(--muted); border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .15s; }
+  .setup__optional[open] summary::before { transform: rotate(45deg); }
+  .setup__optional + .setup__optional { margin-top: 0; }
   .more .btn { min-height: 48px; width: 100%; }
   .footer__cats { gap: 14px 24px; }
+  .footer__links a { padding-block: 8px; }
+}
+@media (max-width: 400px) {
+  /* Termos e Privacidade um embaixo do outro, sem o traço separador sobrando. */
+  .footer__links { flex-direction: column; align-items: center; }
+  .footer__links a + a { border-left: 0; }
 }
 /* Telas bem estreitas: os quatro números não cabem numa linha só. */
 @media (max-width: 374px) {
