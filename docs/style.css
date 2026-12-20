@@ -797,9 +797,8 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   .pdp__media { max-width: 420px; margin-inline: auto; width: 100%; }
   .pdp__title { font-size: var(--fs-lg); }
   .pdp__section { padding: 24px 16px; }
-  .pdp__close { width: 44px; height: 44px; margin-bottom: -56px; }
-  /* O botão de fechar fica à direita: o desconto passa para a esquerda da foto. */
-  .pdp__media .card__discount { left: 12px; right: auto; top: 12px; }
+  /* Fechar fica na barra de baixo, ao lado de "Ver na Shopee": não cobre nada ao rolar e fica ao alcance do polegar. */
+  .pdp__close { position: fixed; top: auto; bottom: 12px; left: 16px; z-index: 4; float: none; margin: 0; width: 48px; height: 48px; }
   .pdp__info { gap: 16px; }
   .pdp__crumb { padding-right: 0; }
   .pdp__actions .btn { min-height: 44px; }
@@ -808,8 +807,15 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   .pdp__alert { min-height: 44px; }
   /* "Ver na Shopee" sempre à mão, preso embaixo da tela. */
   .pdp { padding-bottom: 76px; scroll-padding-bottom: 88px; }
-  .pdp__buybar { position: fixed; inset: auto 0 0; z-index: 3; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+  .pdp__buybar { position: fixed; inset: auto 0 0; z-index: 3; padding: 12px 16px 12px 76px; background: var(--surface); border-top: 1px solid var(--border); }
+  .pdp__buy { min-height: 48px; display: grid; place-items: center; }
+  .pdp__table summary { padding-block: 12px; }
   .pdp[open] .toast { bottom: 88px; }
+}
+/* Telas bem estreitas: "Salvar" na linha de cima, os dois "Copiar" embaixo, sem quebrar o texto. */
+@media (max-width: 374px) {
+  .pdp__actions:has(#pdp-share[hidden]) { grid-template-columns: 1fr 1fr; }
+  .pdp__actions:has(#pdp-share[hidden]) .pdp__fav { grid-column: 1 / -1; }
 }
 /* Coração de favoritos */
 .fav {

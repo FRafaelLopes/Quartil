@@ -681,7 +681,8 @@
     }
     const position = Math.min(100, Math.max(0, Number(product.percentil_categoria)));
     marker.hidden = false;
-    marker.style.left = `${position}%`;
+    /* Nas pontas a bolinha encosta na borda, sem ficar cortada pela metade. */
+    marker.style.left = `clamp(8px, ${position}%, calc(100% - 8px))`;
     const cheaperThan = Math.max(0, Math.round(100 - position));
     const name = (product.categoria_nome || "").toLowerCase();
     let sentence = `${band.label}: mais barato que ~${cheaperThan}% dos mais vendidos de ${name || "sua categoria"}.`;
@@ -808,7 +809,9 @@
       tipDate.textContent = longDate.format(time);
       tip.hidden = false;
       const scale = container.clientWidth / width || 1;
-      const left = Math.min(Math.max(px * scale, 70), container.clientWidth - 70);
+      /* A etiqueta fica inteira dentro do gráfico, mesmo no primeiro e no último ponto. */
+      const half = tip.offsetWidth / 2 + 4;
+      const left = Math.min(Math.max(px * scale, half), container.clientWidth - half);
       tip.style.left = `${left}px`;
       tip.style.top = `${py * scale}px`;
     };
