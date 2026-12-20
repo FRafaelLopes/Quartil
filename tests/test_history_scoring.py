@@ -86,3 +86,16 @@ def test_history_export_for_site(settings, mk, tmp_path):
     assert eletronicos == {"1": [["2026-12-01", 100.0], ["2026-12-02", 90.0]]}
     assert json.loads((folder / "pet.json").read_text(encoding="utf-8"))["2"][0][1] == 50.0
     assert not (folder / "categoria-antiga.json").exists()  # categorias que saíram são removidas
+
+
+def test_sales_rank_badge_on_category_pages(mk):
+    from site_builder import _card, sales_ranks
+
+    products = [mk(1, vendas=500), mk(2, vendas=9000), mk(3, vendas=9000), mk(4, vendas=0)]
+    products += [mk(10 + i, vendas=100 - i) for i in range(10)]
+    ranks = sales_ranks(products)
+    assert ranks["2"] == ranks["3"] == 1  # empate divide a posição
+    assert ranks["1"] == 3
+    assert "4" not in ranks  # sem vendas não entra no ranking
+    assert "Top 3" in _card(products[0], ranks.get("1"))
+    assert "card__top" not in _card(products[-1], ranks.get(products[-1].id))  # 12º lugar: sem selo

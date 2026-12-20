@@ -31,6 +31,7 @@ from models import Product
 log = logging.getLogger("quartil.site")
 
 TOP_PER_CATEGORY = 40
+TOP_SALES = 10  # selo "Top N" para os mais comprados de toda a vitrine (igual ao app.js)
 BAND_BY_ID = {band.id: band for band in PRICE_BANDS}
 esc = html.escape
 UPSTREAM_REPO = "FRafaelLopes/Quartil"  # projeto original: créditos no rodapé, mesmo em forks
@@ -130,7 +131,22 @@ def _format_updated(iso: str | None) -> str:
     return "Aguardando a primeira coleta"
 
 
-def _card(product: Product) -> str:
+def sales_ranks(products: Iterable[Product]) -> dict[str, int]:
+    """Posição de cada produto entre os mais vendidos da vitrine inteira; empates dividem a posição.
+
+    Mesma regra do rankBySales do app.js, para o selo "Top N" ser igual na vitrine e aqui."""
+    sold = sorted((p for p in products if p.id and p.preco_atual > 0 and p.vendas > 0),
+                  key=lambda p: p.vendas, reverse=True)
+    ranks: dict[str, int] = {}
+    previous: Product | None = None
+    for index, product in enumerate(sold, start=1):
+        rank = ranks[str(previous.id)] if previous and previous.vendas == product.vendas else index
+        ranks[str(product.id)] = rank
+        previous = product
+    return ranks
+
+
+def _card(product: Product, rank: int | None = None) -> str:
     band = BAND_BY_ID.get(product.faixa_id, PRICE_BANDS[2])
     url = esc(product.affiliate_url or product.url_limpa, quote=True)
     original = ""
@@ -141,6 +157,10 @@ def _card(product: Product) -> str:
     discount = ""
     if product.percentual_desconto and not product.preco_variavel:
         discount = f'<span class="card__discount">-{product.percentual_desconto}%</span>'
+    top = ""
+    if rank and rank <= TOP_SALES:
+        top = (f'<span class="sales__top card__top" title="Entre os itens mais comprados atualmente">'
+               f'Top {rank}</span>')
     image = ""
     if product.imagem_url:
         image = (f'<img src="{esc(product.imagem_url, quote=True)}" alt="{esc(product.titulo, quote=True)}" '
@@ -158,7 +178,7 @@ def _card(product: Product) -> str:
         highlight = f'<p class="card__highlight">{abs(product.variacao_historica_pct):.0f}% abaixo do habitual</p>'
     return f"""
     <article class="card">
-      <a class="card__media" href="{url}" target="_blank" rel="noopener sponsored">{image}{discount}<span class="badge band--{band.id}">{esc(band.label)}</span></a>
+      <a class="card__media" href="{url}" target="_blank" rel="noopener sponsored">{image}{discount}<span class="badge band--{band.id}">{esc(band.label)}</span>{top}</a>
       <div class="card__body">
         <h2 class="card__title">{esc(product.titulo)}</h2>
         <div class="card__prices">{original if product.preco_variavel else ""}<span class="card__price">{esc(format_brl(product.preco_atual))}</span>{"" if product.preco_variavel else original}</div>
@@ -215,6 +235,8 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
     updated = _format_updated(payload.get("gerado_em_local") or payload.get("gerado_em"))
     site = settings.site_url
     repo = esc(str(payload.get("repo") or ""), quote=True)
+    products = list(products)
+    ranks = sales_ranks(products)
     by_category: dict[str, list[Product]] = {}
     for product in products:
         by_category.setdefault(product.categoria, []).append(product)
@@ -245,7 +267,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
             share_image=esc(share_image_url(site, "../../"), quote=True),
             jsonld=_jsonld(items, name), root="../../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
             updated=updated, crumb=f" › {esc(name)}", heading=f"Ofertas de {esc(name)}", lead=lead,
-            body='<section class="grid">' + "".join(_card(p) for p in items) + "</section>",
+            body='<section class="grid">' + "".join(_card(p, ranks.get(str(p.id))) for p in items) + "</section>",
             footer=footer_html("../../", footer_categories, year),
         )
         target = base / slug
