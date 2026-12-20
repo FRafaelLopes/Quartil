@@ -15,15 +15,15 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "docs" / "assets"
-BACKGROUND = "#1c1b21"  # mesmo fundo do topo do site e do theme_color do app
+BACKGROUND = "#0d0c0c"  # mesmo fundo do topo do site e do theme_color do app
 
 # Mesmo desenho de docs/assets/logo-mark.svg, em uma grade de 64x64.
-MARK = """<g fill="#8b5cf6">
+MARK = """<g fill="#e27d42">
       <rect x="4" y="21" width="9" height="4.5" rx="2.25"/>
       <rect x="1" y="29.5" width="12" height="4.5" rx="2.25"/>
     </g>
-    <circle cx="34" cy="28" r="15.5" fill="none" stroke="#8b5cf6" stroke-width="5.5"/>
-    <line x1="45.5" y1="39.5" x2="54" y2="48" stroke="#8b5cf6" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="34" cy="28" r="15.5" fill="none" stroke="#e27d42" stroke-width="5.5"/>
+    <line x1="45.5" y1="39.5" x2="54" y2="48" stroke="#e27d42" stroke-width="6.5" stroke-linecap="round"/>
     <path d="M24.5 20.5h3.2l3.6 10.8h8.4l3-7.6H29.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="31.4" cy="35.4" r="1.9" fill="#fff"/>
     <circle cx="38.8" cy="35.4" r="1.9" fill="#fff"/>"""

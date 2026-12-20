@@ -8,11 +8,11 @@
 <p align="center"><strong>Ofertas medidas, comissões no automático.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/FRafaelLopes/Quartil/releases"><img alt="Versão" src="https://img.shields.io/github/v/release/FRafaelLopes/Quartil?include_prereleases&label=vers%C3%A3o&color=8b5cf6"></a>
+  <a href="https://github.com/FRafaelLopes/Quartil/releases"><img alt="Versão" src="https://img.shields.io/github/v/release/FRafaelLopes/Quartil?include_prereleases&label=vers%C3%A3o&color=e27d42"></a>
   <a href="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml"><img alt="Testes" src="https://github.com/FRafaelLopes/Quartil/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-8b5cf6"></a>
-  <a href="https://frafaellopes.github.io/Quartil/"><img alt="Vitrine" src="https://img.shields.io/badge/vitrine-abrir-8b5cf6"></a>
-  <a href="https://frafaellopes.github.io/Quartil/?demo"><img alt="Demonstração" src="https://img.shields.io/badge/demonstra%C3%A7%C3%A3o-ver-8b5cf6"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-e27d42"></a>
+  <a href="https://frafaellopes.github.io/Quartil/"><img alt="Vitrine" src="https://img.shields.io/badge/vitrine-abrir-e27d42"></a>
+  <a href="https://frafaellopes.github.io/Quartil/?demo"><img alt="Demonstração" src="https://img.shields.io/badge/demonstra%C3%A7%C3%A3o-ver-e27d42"></a>
 </p>
 
 O Quartil coleta os mais vendidos da **Shopee Brasil** e compara o preço de cada produto **só com os da mesma categoria**, de 🔥 *Muito Barato* a 🔴 *Muito Caro*. Depois gera links de afiliado e textos prontos para WhatsApp/Telegram, e publica tudo numa vitrine grátis no GitHub Pages.

@@ -56,7 +56,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#1c1b21">
+  <meta name="theme-color" content="#0d0c0c">
   <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
   <link rel="preload" href="{root}assets/fonts/schibsted-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{root}assets/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>

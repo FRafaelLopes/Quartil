@@ -13,7 +13,7 @@
 @font-face { font-family: "Schibsted Grotesk"; src: url("../../docs/assets/fonts/schibsted-grotesk-400.woff2") format("woff2"); font-weight: 400; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("../../docs/assets/fonts/schibsted-grotesk-500.woff2") format("woff2"); font-weight: 500; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("../../docs/assets/fonts/schibsted-grotesk-600.woff2") format("woff2"); font-weight: 600; }
-:root { --ink: #131217; --ink-2: #1c1b21; --accent: #5b3fd9; --accent-soft: #efecfb; --bg: #f6f6f4; --text: #18171c; --muted: #64626c; --border: #e4e2dd; --ok: #1f7a4f; }
+:root { --ink: #070606; --ink-2: #0d0c0c; --accent: #b04c1a; --accent-soft: #fbeee6; --bg: #f6f6f4; --text: #18171c; --muted: #64626c; --border: #e4e2dd; --ok: #1f7a4f; }
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--bg); font-family: "Schibsted Grotesk", system-ui, sans-serif; color: var(--text); }
 .scene { position: absolute; inset: 0; opacity: 0; }
@@ -27,7 +27,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .title-card small { display: block; margin-top: 26px; font-size: 15px; color: #8f8d98; }
 .end-card h2 { font-size: 36px; font-weight: 600; margin: 18px 0 10px; letter-spacing: -.015em; }
 .end-card p { font-size: 21px; color: #c9c7d1; margin: 0; max-width: 820px; line-height: 1.45; }
-.lock { width: 64px; height: 64px; margin: 0 auto; color: #a593f2; }
+.lock { width: 64px; height: 64px; margin: 0 auto; color: #f0a27c; }
 
 /* Janela genérica */
 .window { position: absolute; left: 90px; top: 48px; width: 1100px; height: 520px; background: #fff; border: 1px solid #d9d7d1; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(18,17,23,.16); }
@@ -90,7 +90,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .optional h2 { font-size: 34px; font-weight: 600; margin: 0 0 22px; letter-spacing: -.015em; }
 .optional ol { margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 14px; width: 760px; text-align: left; }
 .optional li { display: flex; gap: 16px; align-items: center; font-size: 21px; color: #dedce5; }
-.optional li span { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #a593f2; color: #c4b8ff; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
+.optional li span { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #f0a27c; color: #f5b898; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
 .optional code { font-family: Consolas, "Cascadia Mono", monospace; color: #fff; }
 .optional small { display: block; margin-top: 24px; font-size: 16px; color: #8f8d98; }
 
@@ -114,7 +114,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 <!-- 0 · Abertura -->
 <section class="scene center title-card" id="s0">
   <div>
-    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="28" r="17" fill="none" stroke="#8b5cf6" stroke-width="6"/><path d="M43 41l12 12" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round"/><path d="M21 23h3l3 10h9l3-7H25" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="28" cy="37" r="1.8" fill="#fff"/><circle cx="35" cy="37" r="1.8" fill="#fff"/></svg>
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="28" r="17" fill="none" stroke="#e27d42" stroke-width="6"/><path d="M43 41l12 12" stroke="#e27d42" stroke-width="7" stroke-linecap="round"/><path d="M21 23h3l3 10h9l3-7H25" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="28" cy="37" r="1.8" fill="#fff"/><circle cx="35" cy="37" r="1.8" fill="#fff"/></svg>
     <h1>Como colocar a chave da API no Quartil</h1>
     <p>Leva poucos minutos e é feito uma vez só.</p>
     <small>As telas deste vídeo são ilustrações e os dados são fictícios. As telas reais podem ser um pouco diferentes.</small>

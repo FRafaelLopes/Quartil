@@ -62,7 +62,7 @@ CATALOG = [
     ("ferramentas", "🧰", "Kit Ferramentas Doméstico 129 Peças", 149.9, 7),
 ]
 PALETTE = {
-    "eletronicos": ("#ede9fe", "#c4b5fd"), "informatica": ("#e0f2fe", "#93c5fd"),
+    "eletronicos": ("#ffeddf", "#f6b78d"), "informatica": ("#e0f2fe", "#93c5fd"),
     "casa-cozinha": ("#fef3c7", "#fcd34d"), "beleza": ("#fce7f3", "#f9a8d4"),
     "pet": ("#dcfce7", "#86efac"), "ferramentas": ("#e5e7eb", "#9ca3af"),
 }
