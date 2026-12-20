@@ -861,6 +861,9 @@
     if (state.onlyFavorites && !state.products.some((p) => state.favorites.has(String(p.id)))) {
       emptyTitle.textContent = "Você ainda não salvou favoritos.";
       emptyText.textContent = "Toque no coração de um produto para guardar aqui.";
+    } else if (state.query) {
+      emptyTitle.textContent = `Nenhuma oferta para "${state.query}".`;
+      emptyText.textContent = "Confira a grafia ou busque por uma palavra mais geral, como a marca ou o tipo de produto.";
     } else {
       emptyTitle.textContent = "Nenhuma oferta com esses filtros.";
       emptyText.textContent = "Tente outra categoria ou libere mais faixas de preço.";
