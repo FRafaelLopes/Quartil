@@ -70,9 +70,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <div class="wrap topbar__inner">
       <a class="brand" href="{root}">
         <img class="brand__mark" src="{root}assets/logo-mark.svg" alt="" width="40" height="40">
-        <span class="brand__text"><strong class="wordmark">QUARTIL</strong><small>{tagline}</small></span>
+        <span class="brand__text"><strong class="wordmark">QUARTIL</strong><small>Ofertas medidas</small></span>
       </a>
-      <p class="topbar__updated">Atualizado em {updated}</p>
+      <p class="topbar__updated">{updated}</p>
     </div>
   </header>
   <main class="wrap">
@@ -121,12 +121,13 @@ def footer_html(root: str, categories: list[tuple[str, str]], year: int) -> str:
 
 
 def _format_updated(iso: str | None) -> str:
-    if not iso:
-        return "-"
-    try:
-        return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
-    except ValueError:
-        return "-"
+    """Mesmo texto do topo da vitrine: data da coleta, ou o aviso de que ela ainda não aconteceu."""
+    if iso:
+        try:
+            return f"Atualizado em {datetime.fromisoformat(iso).strftime('%d/%m/%Y %H:%M')}"
+        except ValueError:
+            pass
+    return "Aguardando a primeira coleta"
 
 
 def _card(product: Product) -> str:

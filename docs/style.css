@@ -100,7 +100,11 @@
 /* Elemento escondido fica escondido, mesmo com display definido em outra regra. */
 [hidden] { display: none !important; }
 
+/* A página ocupa ao menos a altura da janela: em páginas curtas o rodapé fica encostado embaixo. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -114,6 +118,9 @@ h1, h2, h3 { letter-spacing: var(--tracking-tight); }
 h1, h2, h3, h4, b, strong, th { font-weight: 600; }
 a { color: inherit; }
 .wrap { width: min(1280px, 100% - 40px); margin-inline: auto; }
+body > main { flex: 1 0 auto; }
+/* Antes a margem do último bloco se sobrepunha à do rodapé; agora somaria. Zerando, o espaço continua o mesmo. */
+body > main > :last-child { margin-bottom: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Faixa superior ---------- */
@@ -249,7 +256,7 @@ a { color: inherit; }
 }
 .stat:first-child { border-left: 0; padding-left: 0; }
 .stat:last-child { padding-right: 0; }
-.stat dt { font-size: var(--fs-xs); color: var(--muted); }
+.stat dt { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
 .stat dd { margin: 2px 0 0; font-size: var(--fs-2xl); font-weight: 600; letter-spacing: var(--tracking-tighter); }
 
 /* ---------- Aviso de nova versão ---------- */
@@ -305,7 +312,6 @@ a { color: inherit; }
    acha a página mais larga que a tela e diminui o zoom de tudo. */
 html { overflow-x: clip; }
 body.is-setup { overflow-x: clip; }
-.is-setup .setup-stage { margin-bottom: 20px; }
 .is-setup .setup-stage::before,
 .is-setup .setup-stage::after {
   content: "";
@@ -731,6 +737,8 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 .metric__meter span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
 .pdp__metrics .metric__warning { grid-column: 1 / -1; }
 .pdp__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+/* Salvar e os dois "Copiar" numa linha só; com "Compartilhar" são quatro, em duas linhas. */
+.pdp__actions:has(#pdp-share[hidden]) { grid-template-columns: repeat(3, 1fr); }
 .pdp__buybar { grid-column: 1 / -1; display: grid; }
 .pdp__buy { font-size: var(--fs-md); padding: 12px; }
 .pdp__note { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
@@ -802,8 +810,6 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
   .pdp__info { gap: 16px; }
   .pdp__crumb { padding-right: 0; }
   .pdp__actions .btn { min-height: 44px; }
-  /* Salvar e copiar lado a lado; com "Compartilhar" são quatro, em duas linhas. */
-  .pdp__actions:has(#pdp-share[hidden]) { grid-template-columns: repeat(3, 1fr); }
   .pdp__alert { min-height: 44px; }
   /* "Ver na Shopee" sempre à mão, preso embaixo da tela. */
   .pdp { padding-bottom: 76px; scroll-padding-bottom: 88px; }
