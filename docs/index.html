@@ -16,7 +16,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quartil">
+  <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -101,7 +104,7 @@
         </div>
         <ol class="setup__steps">
           <li>Peça acesso à <strong>Open API</strong> no painel do Shopee Afiliados e aguarde a aprovação.</li>
-          <li>No GitHub, em <em>Settings → Secrets and variables → Actions</em><span class="setup__repo-link" data-repo-path="settings/secrets/actions/new" hidden> (<a href="#" target="_blank" rel="noopener" aria-label="Abrir a página de Secrets do seu repositório">abrir</a>)</span>, crie <code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code> com o AppID e o Secret. Não precisa baixar nada.</li>
+          <li>No GitHub, em <em>Settings → Secrets and variables → Actions</em><span class="setup__repo-link" data-repo-path="settings/secrets/actions/new" hidden> (<a href="#" target="_blank" rel="noopener" aria-label="Abrir a página de Secrets do seu repositório">abrir</a>)</span>, crie <code>SHOPEE_APP_ID</code> e <code>SHOPEE_APP_SECRET</code> com o AppID e o Secret. Não precisa baixar nada.<span class="setup__aside">Opcional: <code>SHOPEE_AFFILIATE_TAG</code> com o seu ID de afiliado. É uma reserva: os links já saem com a sua comissão pela API, e a tag só entra se a Shopee não devolver o link.</span></li>
           <li>Na aba <strong>Actions</strong>, rode <em>Atualizar ofertas</em><span class="setup__repo-link" data-repo-path="actions/workflows/update_deals.yml" hidden> (<a href="#" target="_blank" rel="noopener" aria-label="Abrir o workflow Atualizar ofertas">abrir</a>)</span>. Depois, a busca roda sozinha 3 vezes por dia.</li>
         </ol>
         <details class="setup__optional">
@@ -120,7 +123,7 @@
           <a class="btn btn--primary" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener">Pedir acesso à API</a>
           <a class="btn btn--ghost" href="?demo">Ver demonstração</a>
         </div>
-        <p class="setup__more">Opcionais (tag de afiliado, Telegram) e problemas comuns: <a href="https://github.com/FRafaelLopes/Quartil#instalação" target="_blank" rel="noopener">guia completo no GitHub</a>.</p>
+        <p class="setup__more">Telegram, alertas de preço e problemas comuns: <a href="https://github.com/FRafaelLopes/Quartil#instalação" target="_blank" rel="noopener">guia completo no GitHub</a>.</p>
       </div>
       <figure class="setup__video">
         <video controls playsinline preload="none" poster="assets/video/chave-api.jpg" width="1280" height="720"

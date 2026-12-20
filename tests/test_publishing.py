@@ -155,3 +155,26 @@ def test_every_page_footer_links_legal_pages_and_credits(settings, mk, monkeypat
     assert 'href="../../categoria/pet/"' in (docs / "categoria" / "pet" / "index.html").read_text(encoding="utf-8")
     for legal in ("termos", "privacidade"):
         assert "origem.js" not in (real_docs / legal / "index.html").read_text(encoding="utf-8")
+
+
+def test_share_image_has_full_address_and_fonts_load_early(settings, mk, monkeypatch):
+    """WhatsApp e Facebook só mostram a imagem do link com o endereço completo; as fontes carregam logo no início."""
+    import shutil
+    from pathlib import Path as _Path
+
+    real_docs = _Path(__file__).resolve().parent.parent / "docs"
+    docs = settings.output_path.parent.parent
+    for page in ("index.html", "termos/index.html", "privacidade/index.html"):
+        (docs / page).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(real_docs / page, docs / page)
+    assert _run(monkeypatch, [mk(i, "pet", preco=10.0 + i) for i in range(12)]) == 0
+
+    image = '<meta property="og:image" content="https://exemplo.github.io/quartil/assets/og-image.png">'
+    for page in ("index.html", "termos/index.html", "privacidade/index.html", "categoria/index.html", "categoria/pet/index.html"):
+        text = (docs / page).read_text(encoding="utf-8")
+        assert text.count('property="og:image"') == 1 and image in text, page
+        assert 'schibsted-grotesk-400.woff2" as="font"' in text, page
+    # Só a linha da imagem muda na vitrine: o resto do arquivo continua igual ao original.
+    original = (real_docs / "index.html").read_text(encoding="utf-8").splitlines()
+    changed = [a for a, b in zip(original, (docs / "index.html").read_text(encoding="utf-8").splitlines()) if a != b]
+    assert len(changed) == 1 and "og:image" in changed[0]

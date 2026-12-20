@@ -335,6 +335,7 @@ a { color: inherit; }
 .setup p strong { color: var(--text); font-weight: 600; }
 .setup__steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; max-width: 760px; }
 .setup__steps li { padding-left: 4px; }
+.setup__aside { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); }
 .setup__ways { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
 .setup__ways li::marker { color: var(--muted); }
 .setup__status { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; max-width: 760px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--warning); border-radius: var(--radius); }

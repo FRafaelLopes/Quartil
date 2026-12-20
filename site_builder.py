@@ -8,12 +8,17 @@ Saída:
     docs/categoria/index.html            lista de categorias
     docs/categoria/<slug>/index.html     top ofertas da categoria
     docs/sitemap.xml + docs/robots.txt   (somente se SITE_URL estiver definido)
+
+Com SITE_URL definido, também troca a imagem de compartilhamento (og:image) da vitrine,
+de Termos e de Privacidade pelo endereço completo: WhatsApp, Facebook e outros leem o link
+sem rodar JavaScript e só mostram a imagem quando ela tem o endereço inteiro.
 """
 from __future__ import annotations
 
 import html
 import json
 import logging
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +35,10 @@ BAND_BY_ID = {band.id: band for band in PRICE_BANDS}
 esc = html.escape
 UPSTREAM_REPO = "FRafaelLopes/Quartil"  # projeto original: créditos no rodapé, mesmo em forks
 UPSTREAM_OWNER = UPSTREAM_REPO.split("/")[0]
+SHARE_IMAGE = "assets/og-image.png"  # 1200x630, a logo do Quartil
+# Páginas fixas (não geradas aqui) que têm og:image; o endereço da imagem é completado a cada busca.
+STATIC_PAGES = ("index.html", "termos/index.html", "privacidade/index.html")
+OG_IMAGE_RE = re.compile(r'(<meta property="og:image" content=")[^"]*(">)')
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="pt-BR">
@@ -42,8 +51,15 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   {canonical}
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{share_image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1c1b21">
   <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
+  <link rel="preload" href="{root}assets/fonts/schibsted-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{root}assets/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}style.css">
   <script src="{root}brilho.js" defer></script>
   <script src="{root}origem.js" defer></script>
@@ -169,6 +185,25 @@ def _jsonld(products: list[Product], name: str) -> str:
     return f'<script type="application/ld+json">{text}</script>'
 
 
+def share_image_url(site: str, root: str) -> str:
+    """Endereço da imagem de compartilhamento: completo quando se conhece o site, senão relativo."""
+    return f"{site}/{SHARE_IMAGE}" if site else f"{root}{SHARE_IMAGE}"
+
+
+def absolutize_static_share_images(docs: Path, site: str) -> None:
+    """Completa o og:image das páginas fixas com o endereço do site (muda só essa linha)."""
+    if not site:
+        return
+    for relative in STATIC_PAGES:
+        page = docs / relative
+        if not page.exists():
+            continue
+        text = page.read_text(encoding="utf-8")
+        updated = OG_IMAGE_RE.sub(lambda m: f"{m.group(1)}{esc(share_image_url(site, ''), quote=True)}{m.group(2)}", text, count=1)
+        if updated != text:
+            page.write_text(updated, encoding="utf-8")
+
+
 def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload: dict[str, Any], settings: Settings) -> None:
     docs = settings.output_path.parent.parent if settings.output_path.parent.name == "data" else settings.output_path.parent
     base = docs / "categoria"
@@ -206,6 +241,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         page = PAGE_TEMPLATE.format(
             title=esc(title), description=esc(description, quote=True),
             canonical=f'<link rel="canonical" href="{esc(site)}/categoria/{slug}/">' if site else "",
+            share_image=esc(share_image_url(site, "../../"), quote=True),
             jsonld=_jsonld(items, name), root="../../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE),
             updated=updated, crumb=f" › {esc(name)}", heading=f"Ofertas de {esc(name)}", lead=lead,
             body='<section class="grid">' + "".join(_card(p) for p in items) + "</section>",
@@ -225,6 +261,7 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         title=esc(f"Categorias | {PROJECT_NAME}"),
         description=esc("Mais vendidos da Shopee por categoria, com preço comparado dentro de cada categoria.", quote=True),
         canonical=f'<link rel="canonical" href="{esc(site)}/categoria/">' if site else "",
+        share_image=esc(share_image_url(site, "../"), quote=True),
         jsonld="", root="../", repo=repo, project=PROJECT_NAME, tagline=esc(PROJECT_TAGLINE), updated=updated,
         crumb="", heading="Categorias", lead="Escolha uma categoria para ver os melhores achados entre os mais vendidos.",
         body='<ul class="category-list">' + ("".join(index_rows) or
@@ -232,6 +269,8 @@ def build_site(products: Iterable[Product], stats: list[dict[str, Any]], payload
         footer=footer_html("../", footer_categories, year),
     )
     (base / "index.html").write_text(index_page, encoding="utf-8")
+
+    absolutize_static_share_images(docs, site)
 
     robots = docs / "robots.txt"
     sitemap = docs / "sitemap.xml"

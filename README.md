@@ -109,7 +109,12 @@ python main.py                 # gera a vitrine em docs/
 python main.py --telegram-test # testa o bot do Telegram
 python -m pytest -q            # testes (pip install -r requirements-dev.txt)
 python tools/gerar_demo.py     # refaz os produtos fictícios do modo de demonstração
+python tools/capturas.py       # refaz as capturas de tela deste README
+python tools/video/gravar.py   # regrava o vídeo da chave da API (rode depois das capturas)
+python tools/icones.py         # refaz o favicon e os ícones do app
 ```
+
+Capturas, vídeo e ícones precisam do Playwright (`pip install playwright && python -m playwright install chromium`); o vídeo também usa o ffmpeg.
 
 Para ver a vitrine no seu computador, rode `python -m http.server 8000 --directory docs` e abra `http://localhost:8000`.
 
