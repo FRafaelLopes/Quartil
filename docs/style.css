@@ -288,35 +288,67 @@ a { color: inherit; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px 26px;
-  margin-bottom: 20px;
-  /* Luzes de fundo (::before e ::after) ficam presas dentro do quadro, atrás do texto. */
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  --setup-light-1: color-mix(in srgb, var(--accent) 24%, transparent);
-  --setup-light-2: color-mix(in srgb, #4f8df0 18%, transparent);
 }
-/* Duas manchas de luz desfocadas, uma em cada canto, que se movem bem devagar. */
-.setup::before,
-.setup::after {
+
+/* ---------- Luzes atrás do aviso da chave ----------
+   O quadro do aviso fica numa "base" (.setup-stage). As luzes moram nessa base, atrás do
+   quadro: do lado de fora aparecem com mais força; através do quadro, que vira vidro fosco,
+   aparecem desfocadas e fracas. Movem-se devagar, num ciclo que volta ao começo sem salto. */
+.setup-stage {
+  position: relative;
+  isolation: isolate;
+  /* Corta só nas laterais: sem rolagem para os lados, e a luz ainda passa para cima e para baixo. */
+  overflow-x: clip;
+  --light-1: color-mix(in srgb, var(--accent) 34%, transparent);
+  --light-2: color-mix(in srgb, #4f8df0 26%, transparent);
+}
+.is-setup .setup-stage { margin-bottom: 20px; }
+.is-setup .setup-stage::before,
+.is-setup .setup-stage::after {
   content: "";
   position: absolute;
   z-index: -1;
-  width: 520px;
-  height: 520px;
+  width: min(560px, 80vw);
+  aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(60px);
-  animation: setup-light 24s ease-in-out infinite alternate;
+  filter: blur(50px);
+  animation: setup-light 48s linear infinite;
 }
-.setup::before { top: -240px; left: -140px; background: radial-gradient(circle, var(--setup-light-1), transparent 65%); }
-.setup::after { bottom: -250px; right: -120px; background: radial-gradient(circle, var(--setup-light-2), transparent 65%); animation-delay: -12s; }
+.is-setup .setup-stage::before { top: -150px; left: -60px; background: radial-gradient(circle, var(--light-1), transparent 65%); }
+.is-setup .setup-stage::after { bottom: -170px; right: -60px; background: radial-gradient(circle, var(--light-2), transparent 65%); animation-name: setup-light-2; animation-delay: -24s; }
+/* Volta lenta num laço: anda para a direita, desce, volta e sobe até o ponto de partida. */
 @keyframes setup-light {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(60px, 40px) scale(1.12); }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(140px, 50px) scale(1.08); }
+  50% { transform: translate(220px, 140px) scale(.95); }
+  75% { transform: translate(70px, 110px) scale(1.05); }
+}
+/* A segunda luz faz o mesmo laço espelhado, andando para a esquerda e para cima. */
+@keyframes setup-light-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-140px, -50px) scale(1.08); }
+  50% { transform: translate(-220px, -140px) scale(.95); }
+  75% { transform: translate(-70px, -110px) scale(1.05); }
 }
 @media (prefers-color-scheme: dark) {
-  .setup { --setup-light-1: color-mix(in srgb, var(--accent) 32%, transparent); --setup-light-2: color-mix(in srgb, #5b8def 24%, transparent); }
+  .setup-stage { --light-1: color-mix(in srgb, var(--accent) 48%, transparent); --light-2: color-mix(in srgb, #5b8def 38%, transparent); }
+}
+/* Vidro fosco: só onde o navegador sabe desfocar o que fica atrás; nos outros, o quadro continua sólido. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .setup {
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
+    border-color: color-mix(in srgb, var(--border) 70%, rgba(255, 255, 255, .6));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 30px rgba(18, 17, 23, .05);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .setup { border-color: color-mix(in srgb, var(--border) 80%, rgba(255, 255, 255, .25)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .25); }
+  }
 }
 .setup__icon {
   flex-shrink: 0;
