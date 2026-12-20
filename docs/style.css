@@ -406,7 +406,13 @@ body.is-setup { overflow-x: clip; }
 .setup__more a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .is-setup .shop, .is-setup .catnav, .is-setup .hero__stats { display: none; }
 @media (max-width: 640px) {
-  .setup { flex-direction: column; padding: 18px; gap: 12px; }
+  .setup { flex-direction: column; padding: 18px; gap: 0; }
+  /* Vídeo logo abaixo do título: o texto do aviso passa a dividir a mesma coluna que o vídeo. */
+  .setup__body { display: contents; }
+  .setup > *, .setup__body > * { order: 2; }
+  .setup__icon { order: 0; margin-bottom: 12px; }
+  .setup h2 { order: 1; }
+  .setup__video { order: 1; margin: 6px 0 18px; }
   .setup__icon { width: 42px; height: 42px; }
   .setup h2 { font-size: var(--fs-lg); }
 }
