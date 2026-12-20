@@ -794,7 +794,8 @@ body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   .pdp { width: 100%; max-width: 100%; max-height: 100dvh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .pdp__layout { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-  .pdp__media { max-width: 420px; margin-inline: auto; width: 100%; }
+  /* Foto proporcional à altura do aparelho: preço e botões aparecem sem rolar. */
+  .pdp__media { width: min(100%, max(220px, 34dvh)); margin-inline: auto; }
   .pdp__title { font-size: var(--fs-lg); }
   .pdp__section { padding: 24px 16px; }
   /* Fechar fica na barra de baixo, ao lado de "Ver na Shopee": não cobre nada ao rolar e fica ao alcance do polegar. */
