@@ -322,7 +322,7 @@ a { color: inherit; }
 .setup__optional summary:focus-visible { outline: 2px solid var(--focus, var(--action)); outline-offset: 2px; border-radius: var(--radius-sm); }
 .setup__optional p { margin: 6px 0 0; font-size: var(--fs-base); }
 .setup__steps li strong { font-weight: 600; }
-.setup__steps li::marker { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.setup__steps li::marker { color: var(--muted); font-weight: 600; font-variant-numeric: normal; } /* o navegador põe tabular-nums nos marcadores, e nesta fonte isso afasta o ponto */
 .setup code { font-size: .85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
 .setup__body { flex: 1; min-width: 0; }
 .setup__video { flex: 0 0 400px; margin: 0; }
@@ -337,6 +337,10 @@ a { color: inherit; }
 .setup__note strong { color: var(--text); font-weight: 600; }
 .setup__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .setup__actions .btn { padding: 9px 18px; font-size: var(--fs-base); }
+.setup .setup__more { margin: 14px 0 0; font-size: var(--fs-sm); }
+.setup__more a { color: var(--accent); text-underline-offset: 3px; }
+.setup__more a:hover { color: var(--accent-strong); }
+.setup__more a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .is-setup .shop, .is-setup .catnav, .is-setup .hero__stats { display: none; }
 @media (max-width: 640px) {
   .setup { flex-direction: column; padding: 18px; gap: 12px; }
