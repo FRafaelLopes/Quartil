@@ -1,7 +1,7 @@
 /* Quartil: service worker do app instalável.
    Sempre tenta a rede primeiro (ofertas e código novos aparecem na hora);
    só usa a cópia guardada quando a internet falha. */
-const CACHE = "quartil-v26";
+const CACHE = "quartil-v27";
 const SHELL = ["./", "index.html", "style.css", "app.js", "brilho.js", "origem.js", "manifest.webmanifest", "assets/logo-mark.svg", "assets/app-192.png", "assets/fonts/schibsted-grotesk-400.woff2", "assets/fonts/schibsted-grotesk-500.woff2", "assets/fonts/schibsted-grotesk-600.woff2"];
 
 self.addEventListener("install", (event) => {
