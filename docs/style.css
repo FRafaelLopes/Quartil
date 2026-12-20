@@ -693,7 +693,7 @@ body:has(.pdp[open]) { overflow: hidden; }
 .chart__svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .chart__svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
 .chart__grid { stroke: var(--border); stroke-width: 1; }
-.chart__axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart__axis { fill: var(--muted); font-size: 11px; }
 .chart__line { fill: none; stroke: var(--chart-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart__area { fill: var(--chart-line); opacity: .07; }
 .chart__dot { fill: var(--chart-line); stroke: var(--surface); stroke-width: 2; }
@@ -720,7 +720,6 @@ body:has(.pdp[open]) { overflow: hidden; }
 .pdp__table table { margin-top: 8px; border-collapse: collapse; width: 100%; max-width: 420px; }
 .pdp__table th { font-weight: 600; font-size: var(--fs-xs); color: var(--muted); }
 .pdp__table th, .pdp__table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-.pdp__table td:last-child { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 700px) {
   .pdp { width: 100%; max-width: 100%; max-height: 100dvh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
