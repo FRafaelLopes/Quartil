@@ -54,6 +54,8 @@
     promoter: $("#promoter"),
     filtersToggle: $("#filters-toggle"),
     filters: $(".filters"),
+    filtersSheet: $("#filters-sheet"),
+    filtersApply: $("#filters-apply"),
     catnav: $("#catnav"),
     searchForm: $("#searchbar"),
     insight: $("#insight"),
@@ -861,6 +863,7 @@
       emptyText.textContent = "Tente outra categoria ou libere mais faixas de preço.";
     }
     el.more.hidden = state.shown >= total;
+    el.filtersApply.textContent = total ? `Ver ${integer.format(total)} oferta${total === 1 ? "" : "s"}` : "Nenhuma oferta";
     if (state.products.length === 0) {
       el.info.textContent = "Ainda não há ofertas coletadas. A vitrine é preenchida na primeira execução do pipeline.";
     } else {
@@ -894,6 +897,8 @@
 
   let toastTimer = 0;
   function showToast(message) {
+    /* Uma tela aberta (produto, filtros) fica por cima da página: o aviso precisa ir para dentro dela. */
+    (document.querySelector("dialog[open]") || document.body).append(el.toast);
     el.toast.textContent = message;
     el.toast.classList.add("is-visible");
     clearTimeout(toastTimer);
@@ -1012,10 +1017,7 @@
       }
       applyFilters({ resetPaging: false });
     });
-    el.filtersToggle.addEventListener("click", () => {
-      const open = el.filters.classList.toggle("is-open");
-      el.filtersToggle.setAttribute("aria-expanded", String(open));
-    });
+    setupFiltersSheet();
     if (el.pdp) {
       el.pdpClose.addEventListener("click", closeProduct);
       el.pdp.addEventListener("click", (event) => {
@@ -1040,6 +1042,29 @@
   }
   function writePreference(key, value) {
     try { window.localStorage.setItem(key, value); } catch { /* sem persistência, segue funcionando */ }
+  }
+
+  /* No celular os filtros abrem numa gaveta: a mesma lateral do computador vai para dentro dela
+     e volta ao lugar ao fechar (ou se a tela ficar larga). */
+  function setupFiltersSheet() {
+    const sheet = el.filtersSheet;
+    const shop = el.filters.parentElement;
+    const close = () => { if (sheet.open) sheet.close(); };
+    el.filtersToggle.addEventListener("click", () => {
+      $("#filters-slot").append(el.filters);
+      sheet.showModal();
+      el.filtersToggle.setAttribute("aria-expanded", "true");
+    });
+    sheet.addEventListener("close", () => {
+      shop.prepend(el.filters);
+      el.filtersToggle.setAttribute("aria-expanded", "false");
+    });
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) close(); /* toque fora da gaveta */
+    });
+    $("#filters-close").addEventListener("click", close);
+    el.filtersApply.addEventListener("click", close);
+    window.matchMedia("(min-width: 861px)").addEventListener("change", close);
   }
 
   /* No celular os filtros ficam recolhidos; o botão mostra quantos estão ativos. */

@@ -651,7 +651,7 @@ body.is-setup { overflow-x: clip; }
 :root { --chart-line: #bb5420; }
 @media (prefers-color-scheme: dark) { :root { --chart-line: #e58f63; } }
 
-body:has(.pdp[open]) { overflow: hidden; }
+body:has(.pdp[open]), body:has(.sheet[open]) { overflow: hidden; }
 .pdp {
   width: min(960px, 100% - 32px);
   max-height: calc(100dvh - 48px);
@@ -723,7 +723,8 @@ body:has(.pdp[open]) { overflow: hidden; }
 .metric__meter span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
 .pdp__metrics .metric__warning { grid-column: 1 / -1; }
 .pdp__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
-.pdp__buy { grid-column: 1 / -1; font-size: var(--fs-md); padding: 12px; }
+.pdp__buybar { grid-column: 1 / -1; display: grid; }
+.pdp__buy { font-size: var(--fs-md); padding: 12px; }
 .pdp__note { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
 
 .pdp__section { padding: 20px 24px 24px; border-top: 1px solid var(--border); }
@@ -786,7 +787,20 @@ body:has(.pdp[open]) { overflow: hidden; }
   .pdp__layout { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
   .pdp__media { max-width: 420px; margin-inline: auto; width: 100%; }
   .pdp__title { font-size: var(--fs-lg); }
-  .pdp__section { padding: 16px; }
+  .pdp__section { padding: 24px 16px; }
+  .pdp__close { width: 44px; height: 44px; margin-bottom: -56px; }
+  /* O botão de fechar fica à direita: o desconto passa para a esquerda da foto. */
+  .pdp__media .card__discount { left: 12px; right: auto; top: 12px; }
+  .pdp__info { gap: 16px; }
+  .pdp__crumb { padding-right: 0; }
+  .pdp__actions .btn { min-height: 44px; }
+  /* Salvar e copiar lado a lado; com "Compartilhar" são quatro, em duas linhas. */
+  .pdp__actions:has(#pdp-share[hidden]) { grid-template-columns: repeat(3, 1fr); }
+  .pdp__alert { min-height: 44px; }
+  /* "Ver na Shopee" sempre à mão, preso embaixo da tela. */
+  .pdp { padding-bottom: 76px; scroll-padding-bottom: 88px; }
+  .pdp__buybar { position: fixed; inset: auto 0 0; z-index: 3; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+  .pdp[open] .toast { bottom: 88px; }
 }
 /* Coração de favoritos */
 .fav {
@@ -1044,44 +1058,92 @@ body:has(.pdp[open]) { overflow: hidden; }
   .shop { grid-template-columns: 1fr; }
   .filters { position: static; }
   .filters__toggle { display: inline-flex; align-items: center; }
-  .filters__toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .filters:not(.is-open) { display: none; }
+  .shop > .filters { display: none; }
   .shop { gap: 12px; }
-  .filters { order: 0; }
+  /* Sem o botão de instalar, a busca usa a largura toda. */
+  .topbar__actions:not(:has(.install:not([hidden]))) { display: none; }
 }
 
+/* Gaveta de filtros (só abre em telas estreitas) */
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+.sheet[open] { display: flex; flex-direction: column; animation: sheet-in .2s ease-out; }
+.sheet::backdrop { background: rgba(0, 0, 0, .55); }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--border); }
+.sheet__title { margin: 0; font-size: var(--fs-lg); }
+.sheet__close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+.sheet__close:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sheet__body { overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+.sheet__foot { display: grid; padding: 12px 20px; border-top: 1px solid var(--border); }
+.sheet__foot .btn { min-height: 48px; font-size: var(--fs-md); }
+.sheet .filters { border: 0; padding: 0; background: none; }
+.sheet .chip, .sheet .toggle, .sheet .link-button { min-height: 44px; }
+
+/* Celular: menos informação por cartão, mais espaço entre as coisas e alvos de toque de 44px.
+   Loja, copiar e compartilhar ficam na tela do produto. */
 @media (max-width: 640px) {
-  .wrap { width: min(1280px, 100% - 24px); }
+  .wrap { width: min(1280px, 100% - 32px); }
   .topbar__inner { gap: 12px; padding-block: 10px; }
-  .brand__text small { display: none; }
+  .brand__text { display: none; }
   .brand__mark { width: 32px; height: 32px; }
-  .wordmark { font-size: var(--fs-md); }
-  .hero { margin-block: 16px 14px; padding-bottom: 16px; }
-  .hero h1 { font-size: var(--fs-xl); }
+  .footer .wordmark { font-size: var(--fs-xl); }
+  /* 16px na busca: com menos que isso o iPhone dá zoom na página ao tocar no campo. */
+  .searchbar input { font-size: var(--fs-md); }
+  /* A barra de categorias rola até a beirada da tela, com o primeiro nome alinhado ao resto. */
+  .catnav__list { width: 100%; padding-inline: 4px; min-height: 44px; }
+  .catnav__item { min-height: 44px; }
+
+  .hero { margin-block: 24px 20px; padding: 0 0 20px; gap: 20px; }
+  .hero h1 { font-size: var(--fs-xl); text-wrap: balance; }
   .hero p { font-size: var(--fs-base); }
-  .hero__stats { grid-template-columns: repeat(2, 1fr); row-gap: 12px; }
-  .stat { min-width: 0; padding: 0 12px; }
-  .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .hero__more { display: none; }
+  .hero__stats { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .stat { min-width: 0; padding: 0 0 0 10px; }
+  .stat dt { font-size: var(--fs-2xs); }
   .stat dd { font-size: var(--fs-lg); }
-  .toolbar { flex-wrap: wrap; }
+
+  .toolbar { flex-wrap: wrap; border-bottom: 0; padding-bottom: 0; margin-bottom: 20px; }
   .results-info { width: 100%; }
-  .toolbar__controls { width: 100%; }
+  .toolbar__controls { width: 100%; gap: 12px; }
+  .filters__toggle { min-height: 44px; padding-inline: 16px; }
   .sortby { flex: 1; }
   .sortby span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .sortby select { width: 100%; }
-}
+  .sortby select { width: 100%; min-height: 44px; }
 
-@media (max-width: 480px) {
-  .brand__text { display: none; }
-  .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .card__body { padding: 10px 10px 10px; }
+  .grid, .page .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .card__body { padding: 12px; gap: 6px; }
   .card__title { font-size: var(--fs-sm); }
   .card__price { font-size: var(--fs-lg); }
-  .card__actions { gap: 4px; }
-  .card__actions .btn--ghost { font-size: var(--fs-2xs); padding: 7px 2px; }
-  .card__position { display: none; }
-  .card__promoter { flex-direction: column; }
+  .card__shop, .card__position, .card__share, .card__copy-link, .card__copy-text { display: none; }
+  /* Um destaque só: o menor preço, quando existe; senão, nota e vendidos. */
+  .card__highlight:not([hidden]) ~ .card__social { display: none; }
+  .card__promoter { flex-direction: column; row-gap: 4px; }
   .card__promoter .metric + .metric::before { content: none; }
+  .card__open { grid-column: 1 / -1; min-height: 44px; display: grid; place-items: center; }
+  /* Área de toque de 44px com um círculo visível de 34px. */
+  .fav { top: 3px; left: 3px; width: 44px; height: 44px; border: 5px solid transparent; background-clip: padding-box; }
+
+  .setup__actions .btn { min-height: 44px; display: grid; place-items: center; }
+  .setup__steps { gap: 14px; }
+  .more .btn { min-height: 48px; width: 100%; }
+  .footer__cats { gap: 14px 24px; }
+}
+/* Telas bem estreitas: os quatro números não cabem numa linha só. */
+@media (max-width: 374px) {
+  .hero__stats { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
 }
 
 /* ---------- Carregamento ---------- */

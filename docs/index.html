@@ -81,7 +81,7 @@
     <section class="hero" aria-label="Resumo">
       <div class="hero__text">
         <h1>Preço bom de verdade, não só desconto</h1>
-        <p>Cada produto é comparado com os mais vendidos da mesma categoria. Assim você sabe se a oferta vale a pena.</p>
+        <p>Cada produto é comparado com os mais vendidos da mesma categoria.<span class="hero__more"> Assim você sabe se a oferta vale a pena.</span></p>
       </div>
       <dl class="hero__stats">
         <div class="stat"><dt>Ofertas</dt><dd id="stat-total">–</dd></div>
@@ -172,7 +172,7 @@
         <div class="toolbar">
           <p class="results-info" id="results-info" aria-live="polite"></p>
           <div class="toolbar__controls">
-            <button type="button" class="btn btn--ghost filters__toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-extra">Filtros</button>
+            <button type="button" class="btn btn--ghost filters__toggle" id="filters-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="filters-sheet">Filtros</button>
             <label class="sortby">
               <span>Ordenar por</span>
               <select id="sort">
@@ -258,7 +258,7 @@
         </div>
         <div class="pdp__metrics" id="pdp-promoter" hidden></div>
         <div class="pdp__actions">
-          <a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+          <div class="pdp__buybar"><a class="btn btn--primary pdp__buy" id="pdp-open" target="_blank" rel="noopener sponsored">Ver na Shopee</a></div>
           <button type="button" class="btn btn--ghost pdp__fav" id="pdp-fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.6 8.2 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.6 3.7 4.5 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Salvar</span></button>
           <button type="button" class="btn btn--ghost" id="pdp-share" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="1.8"/></svg><span>Compartilhar</span></button>
           <button type="button" class="btn btn--ghost" id="pdp-copy-link">Copiar link</button>
@@ -288,6 +288,18 @@
         <table><thead><tr><th scope="col">Dia</th><th scope="col">Menor preço do dia</th></tr></thead><tbody id="pdp-table"></tbody></table>
       </details>
     </section>
+  </dialog>
+
+  <!-- Filtros no celular: gaveta que sobe de baixo. O app.js move a lateral de filtros para cá ao abrir. -->
+  <dialog class="sheet" id="filters-sheet" aria-labelledby="filters-sheet-title">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="filters-sheet-title">Filtros</h2>
+      <button type="button" class="sheet__close" id="filters-close" aria-label="Fechar filtros">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body" id="filters-slot"></div>
+    <div class="sheet__foot"><button type="button" class="btn btn--primary" id="filters-apply">Ver ofertas</button></div>
   </dialog>
 
   <template id="card-template">
